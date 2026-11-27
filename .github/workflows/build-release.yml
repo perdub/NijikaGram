@@ -1,5 +1,9 @@
 name: Build and Release NijikaGram
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
@@ -321,3 +325,25 @@ jobs:
         if: always()
         run: |
           docker rm -f tg-bot-api || true
+
+      - name: Send Failure Notification to Telegram
+        if: failure()
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN || '8325227237:AAFvpLU75ITZrDwyBINcln05iX4t7Tu-ppM' }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID || '-1004336416070' }}
+        run: |
+          COMMIT_SHORT="${GITHUB_SHA:0:7}"
+          RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          COMMIT_MSG=$(git log -1 --pretty=%s)
+
+          TEXT="❌ <b>Сборка NijikaGram не удалась!</b>"$'\n\n'
+          TEXT+="🔖 <b>Коммит:</b> <code>${COMMIT_SHORT}</code> - ${COMMIT_MSG}"$'\n'
+          TEXT+="👤 <b>Автор:</b> ${{ github.actor }}"$'\n'
+          TEXT+="🌿 <b>Ветка:</b> <code>${{ github.ref_name }}</code>"$'\n\n'
+          TEXT+="🔍 <a href=\"${RUN_URL}\">Логи сборки на GitHub Actions</a>"
+
+          curl -s -S -X POST "https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${TG_CHAT_ID}" \
+            -d "text=${TEXT}" \
+            -d "parse_mode=HTML" \
+            -d "disable_web_page_preview=true" || echo "Failed to send failure notification"
