@@ -11361,7 +11361,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         if (isGroup) {
                             text = LocaleController.formatString("IsRecordingAudio", R.string.IsRecordingAudio, getUserNameForTyping(user));
                         } else {
-                            text = LocaleController.getString(R.string.RecordingAudio);
+                            text = ExteraConfig.getNijikaStatuses() ? LocaleController.getString(R.string.NijikaStatusRecordingAudio) : LocaleController.getString(R.string.RecordingAudio);
                         }
                         type = 1;
                     } else if (pu.action instanceof TLRPC.TL_sendMessageRecordRoundAction) {
@@ -11396,7 +11396,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         if (isGroup) {
                             text = LocaleController.formatString("IsRecordingVideo", R.string.IsRecordingVideo, getUserNameForTyping(user));
                         } else {
-                            text = LocaleController.getString(R.string.RecordingVideoStatus);
+                            text = ExteraConfig.getNijikaStatuses() ? LocaleController.getString(R.string.NijikaStatusRecordingVideo) : LocaleController.getString(R.string.RecordingVideoStatus);
                         }
                         type = 2;
                     } else if (pu.action instanceof TLRPC.TL_sendMessageUploadDocumentAction) {
@@ -11453,7 +11453,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         if (isGroup) {
                             text = LocaleController.formatString("IsTypingGroup", R.string.IsTypingGroup, getUserNameForTyping(user));
                         } else {
-                            text = LocaleController.getString(R.string.Typing);
+                            text = ExteraConfig.getNijikaStatuses() ? LocaleController.getString(R.string.NijikaStatusTyping) : LocaleController.getString(R.string.Typing);
                         }
                         type = 0;
                     }

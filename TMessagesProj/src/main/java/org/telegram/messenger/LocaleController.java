@@ -3239,6 +3239,9 @@ public class LocaleController {
                 if (isOnline != null) {
                     isOnline[0] = true;
                 }
+                if (ExteraConfig.getNijikaStatuses()) {
+                    return getString(R.string.NijikaStatusOnline);
+                }
                 return getString("Online", R.string.Online);
             }
         }
@@ -3250,15 +3253,27 @@ public class LocaleController {
                 if (isOnline != null) {
                     isOnline[0] = true;
                 }
+                if (ExteraConfig.getNijikaStatuses()) {
+                    return getString(R.string.NijikaStatusOnline);
+                }
                 return getString("Online", R.string.Online);
             } else {
                 if (user.status.expires == -1) {
                     return getString("Invisible", R.string.Invisible);
                 } else if (user.status.expires == -100 || user.status.expires == -1000) {
+                    if (ExteraConfig.getNijikaStatuses()) {
+                        return getString(R.string.NijikaStatusLately);
+                    }
                     return getString("Lately", R.string.Lately);
                 } else if (user.status.expires == -101 || user.status.expires == -1001) {
+                    if (ExteraConfig.getNijikaStatuses()) {
+                        return getString(R.string.NijikaStatusWithinAWeek);
+                    }
                     return getString("WithinAWeek", R.string.WithinAWeek);
                 } else if (user.status.expires == -102 || user.status.expires == -1002) {
+                    if (ExteraConfig.getNijikaStatuses()) {
+                        return getString(R.string.NijikaStatusWithinAMonth);
+                    }
                     return getString("WithinAMonth", R.string.WithinAMonth);
                 } else {
                     return formatDateOnline(user.status.expires, madeShorter, relative);

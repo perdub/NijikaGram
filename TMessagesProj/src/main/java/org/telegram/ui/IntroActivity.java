@@ -36,6 +36,7 @@ import android.os.Looper;
 import android.os.Parcelable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.text.style.ImageSpan;
 import android.util.TypedValue;
 import android.view.Display;
@@ -603,7 +604,23 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             container.addView(frameLayout, 0);
 
             headerTextView.setText(titles[position]);
-            messageTextView.setText(AndroidUtilities.replaceTags(messages[position]));
+            CharSequence messageText = AndroidUtilities.replaceTags(messages[position]);
+            if (position == 2) {
+                SpannableStringBuilder ssb = new SpannableStringBuilder(messageText);
+                String lower = ssb.toString().toLowerCase();
+                int idx = lower.indexOf("нидзик");
+                int len = 8;
+                if (idx == -1) {
+                    idx = lower.indexOf("nijika");
+                    len = 6;
+                }
+                if (idx != -1) {
+                    ssb.setSpan(new ForegroundColorSpan(0xFFFFB800), idx, idx + len, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    ssb.setSpan(new org.telegram.ui.Components.TypefaceSpan(AndroidUtilities.bold()), idx, idx + len, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    messageText = ssb;
+                }
+            }
+            messageTextView.setText(messageText);
 
             return frameLayout;
         }
