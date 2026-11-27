@@ -9,7 +9,7 @@
       "descriptionRes": "AppIconDefaultInfo",
       "background": "@color/ic_background",
       "round": true,
-      "author": "exteraGram"
+      "author": "NijikaGram"
     },
     {
       "id": "beta",
@@ -23,7 +23,7 @@
       "descriptionRes": "AppIconWinterInfo",
       "foreground": "@mipmap/ic_launcher_foreground",
       "availability": "winter",
-      "author": "exteraGram"
+      "author": "NijikaGram"
     },
     {
       "id": "monet",
@@ -34,7 +34,7 @@
       "monochrome": "none",
       "availability": "monet",
       "legacy": false,
-      "author": "exteraGram"
+      "author": "NijikaGram"
     },
     {
       "id": "orbit",
@@ -42,13 +42,13 @@
       "descriptionRes": "AppIconOrbitInfo",
       "background": "@color/ic_background",
       "monochrome": "@drawable/ic_monochrome_orbit",
-      "author": "exteraGram"
+      "author": "NijikaGram"
     },
     {
       "id": "editor",
       "titleRes": "AppIconEditor",
       "descriptionRes": "AppIconEditorInfo",
-      "author": "exteraGram"
+      "author": "NijikaGram"
     },
     {
       "id": "mole",
@@ -100,7 +100,7 @@
       "id": "invincible",
       "titleRes": "AppIconInvincible",
       "descriptionRes": "AppIconInvincibleInfo",
-      "author": "exteraGram"
+      "author": "NijikaGram"
     },
     {
       "id": "flappy",
@@ -116,7 +116,7 @@
       "id": "ice_age",
       "titleRes": "AppIconIceAge",
       "descriptionRes": "AppIconIceAgeInfo",
-      "author": "exteraGram"
+      "author": "NijikaGram"
     },
     {
       "id": "fish",
@@ -144,14 +144,14 @@
       "descriptionRes": "AppIconCyberpunkInfo",
       "background": "@color/ic_background_cyberpunk",
       "monochrome": "@drawable/ic_monochrome_cyberpunk",
-      "author": "exteraGram"
+      "author": "NijikaGram"
     },
     {
       "id": "space",
       "titleRes": "AppIconSpace",
       "descriptionRes": "AppIconSpaceInfo",
       "monochrome": "@drawable/ic_monochrome_space",
-      "author": "exteraGram"
+      "author": "NijikaGram"
     },
     {
       "id": "jellyfish",
@@ -167,19 +167,19 @@
       "id": "sunset",
       "titleRes": "AppIconSunset",
       "descriptionRes": "AppIconSunsetInfo",
-      "author": "exteraGram"
+      "author": "NijikaGram"
     },
     {
       "id": "amethyst",
       "titleRes": "AppIconAmethyst",
       "descriptionRes": "AppIconAmethystInfo",
-      "author": "exteraGram"
+      "author": "NijikaGram"
     },
     {
       "id": "aurora",
       "titleRes": "AppIconAurora",
       "descriptionRes": "AppIconAuroraInfo",
-      "author": "exteraGram"
+      "author": "NijikaGram"
     },
     {
       "id": "osu",
@@ -192,7 +192,7 @@
       "descriptionRes": "AppIconGoogleInfo",
       "background": "@color/white",
       "monochrome": "@drawable/ic_monochrome_google",
-      "author": "exteraGram"
+      "author": "NijikaGram"
     },
     {
       "id": "google26",

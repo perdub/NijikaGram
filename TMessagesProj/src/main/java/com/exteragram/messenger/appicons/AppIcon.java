@@ -128,7 +128,7 @@ public final class AppIcon {
         if (authorName != null) {
             return authorName;
         }
-        if (authorUsername == null || AUTHOR_SELF.equalsIgnoreCase(authorUsername)) {
+        if (authorUsername == null || AUTHOR_SELF.equalsIgnoreCase(authorUsername) || "NijikaGram".equalsIgnoreCase(authorUsername)) {
             return null;
         }
         return "@" + authorUsername;
