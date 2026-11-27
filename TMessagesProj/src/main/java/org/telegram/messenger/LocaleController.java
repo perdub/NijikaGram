@@ -3239,10 +3239,7 @@ public class LocaleController {
                 if (isOnline != null) {
                     isOnline[0] = true;
                 }
-                if (ExteraConfig.getNijikaStatuses()) {
-                    return getString(R.string.NijikaStatusOnline);
-                }
-                return getString("Online", R.string.Online);
+                return getString(R.string.NijikaStatusOnline);
             }
         }
         if (user == null || user.status == null || user.status.expires == 0 || UserObject.isDeleted(user) || user instanceof TLRPC.TL_userEmpty) {
@@ -3253,28 +3250,16 @@ public class LocaleController {
                 if (isOnline != null) {
                     isOnline[0] = true;
                 }
-                if (ExteraConfig.getNijikaStatuses()) {
-                    return getString(R.string.NijikaStatusOnline);
-                }
-                return getString("Online", R.string.Online);
+                return getString(R.string.NijikaStatusOnline);
             } else {
                 if (user.status.expires == -1) {
                     return getString("Invisible", R.string.Invisible);
                 } else if (user.status.expires == -100 || user.status.expires == -1000) {
-                    if (ExteraConfig.getNijikaStatuses()) {
-                        return getString(R.string.NijikaStatusLately);
-                    }
-                    return getString("Lately", R.string.Lately);
+                    return getString(R.string.NijikaStatusLately);
                 } else if (user.status.expires == -101 || user.status.expires == -1001) {
-                    if (ExteraConfig.getNijikaStatuses()) {
-                        return getString(R.string.NijikaStatusWithinAWeek);
-                    }
-                    return getString("WithinAWeek", R.string.WithinAWeek);
+                    return getString(R.string.NijikaStatusWithinAWeek);
                 } else if (user.status.expires == -102 || user.status.expires == -1002) {
-                    if (ExteraConfig.getNijikaStatuses()) {
-                        return getString(R.string.NijikaStatusWithinAMonth);
-                    }
-                    return getString("WithinAMonth", R.string.WithinAMonth);
+                    return getString(R.string.NijikaStatusWithinAMonth);
                 } else {
                     return formatDateOnline(user.status.expires, madeShorter, relative);
                 }

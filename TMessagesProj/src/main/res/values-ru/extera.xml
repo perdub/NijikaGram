@@ -1417,13 +1417,11 @@
     <string name="MaximumReactionsGroupInfo">Ограничьте количество разных реакций, которые можно поставить на сообщение, включая уже отправленные.</string>
 
     <!-- Nijika Thematic Statuses -->
-    <string name="NijikaStatuses">Тематические статусы Нидзики</string>
-    <string name="NijikaStatusesSub">Отображать статусы пользователей в стиле Kessoku Band и STARRY</string>
-    <string name="NijikaStatusOnline">в STARRY 🥁</string>
-    <string name="NijikaStatusLately">на репетиции 🎸</string>
-    <string name="NijikaStatusWithinAWeek">записывает треки 🎧</string>
-    <string name="NijikaStatusWithinAMonth">в концертном туре 🚐</string>
-    <string name="NijikaStatusTyping">сочиняет песню… ✍️</string>
-    <string name="NijikaStatusRecordingAudio">записывает демку… 🎙️</string>
-    <string name="NijikaStatusRecordingVideo">снимает лайв… 📹</string>
+    <string name="NijikaStatusOnline">в STARRY</string>
+    <string name="NijikaStatusLately">на репетиции</string>
+    <string name="NijikaStatusWithinAWeek">записывает треки</string>
+    <string name="NijikaStatusWithinAMonth">в концертном туре</string>
+    <string name="NijikaStatusTyping">сочиняет песню…</string>
+    <string name="NijikaStatusRecordingAudio">записывает демку…</string>
+    <string name="NijikaStatusRecordingVideo">снимает лайв…</string>
 </resources>

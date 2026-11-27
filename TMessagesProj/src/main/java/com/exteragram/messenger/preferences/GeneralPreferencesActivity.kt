@@ -56,7 +56,6 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         DISABLE_NUMBER_ROUNDING,
         FORMAT_TIME_WITH_SECONDS,
         RELATIVE_LAST_SEEN,
-        NIJIKA_STATUSES,
         IN_APP_VIBRATION,
         FILTER_ZALGO,
         DOWNLOAD_SPEED_BOOST,
@@ -134,7 +133,6 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
 
         items.add(UItem.asHeader(getString(R.string.MainTabsProfile)))
         items.add(uCheck(GeneralItem.RELATIVE_LAST_SEEN, getString(R.string.RelativeLastSeen), relativeLastSeen, LocaleController.formatDateOnline(fiveMinutesAgo.toLong(), null, BooleanArray(1)), linkAlias = "relativeLastSeen", multiline = false))
-        items.add(uCheck(GeneralItem.NIJIKA_STATUSES, getString(R.string.NijikaStatuses), nijikaStatuses, getString(R.string.NijikaStatusesSub), linkAlias = "nijikaStatuses", multiline = false))
         items.add(uCheck(GeneralItem.HIDE_PHONE_NUMBER, getString(R.string.HidePhoneNumber), hidePhoneNumber, linkAlias = "hidePhoneNumber"))
         items.add(uButton(GeneralItem.DEFAULT_PROFILE_TAB, getString(R.string.DefaultProfileTab), value = profileTabs[defaultProfileTab.ordinal], linkAlias = "defaultProfileTab"))
         items.add(uButton(GeneralItem.SHOW_ID_AND_DC, getString(R.string.ShowIdAndDc), value = idOptions[showIdAndDc], linkAlias = "showIdAndDc"))
@@ -173,7 +171,6 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
                 handleFormatTimeWithSecondsClick()
             }
             GeneralItem.RELATIVE_LAST_SEEN -> toggleBooleanSettingAndRefresh(item) { relativeLastSeen = it }
-            GeneralItem.NIJIKA_STATUSES -> toggleBooleanSettingAndRefresh(item) { nijikaStatuses = it }
             GeneralItem.IN_APP_VIBRATION -> toggleBooleanSettingAndRefresh(item) { inAppVibration = it }
             GeneralItem.DISABLE_NOTIFICATION_DELAY -> toggleBooleanSettingAndRefresh(item) { disableNotificationDelay = it }
             GeneralItem.FILTER_ZALGO -> toggleBooleanSettingAndRefresh(item) { filterZalgo = it }
