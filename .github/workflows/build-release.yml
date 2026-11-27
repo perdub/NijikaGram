@@ -187,6 +187,39 @@ jobs:
           ACTUAL_KEY_PASSWORD="${KEY_PASSWORD:-key-password}"
           ACTUAL_KEY_STORE_PASSWORD="${KEY_STORE_PASSWORD:-keystore-password}"
 
+          mkdir -p TMessagesProj/config
+          KEYSTORE_VALID=false
+
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > TMessagesProj/config/exteraGram.jks
+            echo "Restored keystore from KEYSTORE_BASE64 secret. Validating credentials..."
+
+            mkdir -p /tmp/build_signing
+            javac -d /tmp/build_signing .github/scripts/KeystoreManager.java
+            if java -cp /tmp/build_signing KeystoreManager TMessagesProj/config/exteraGram.jks \
+                "$ACTUAL_KEY_STORE_PASSWORD" "$ACTUAL_KEY_ALIAS" "$ACTUAL_KEY_PASSWORD" /tmp/signing.env; then
+              source /tmp/signing.env
+              if [ "$KEYSTORE_STATUS" = "OK" ]; then
+                ACTUAL_KEY_STORE_PASSWORD="$SIGNING_STORE_PASS"
+                ACTUAL_KEY_ALIAS="$SIGNING_ALIAS"
+                ACTUAL_KEY_PASSWORD="$SIGNING_KEY_PASS"
+                KEYSTORE_VALID=true
+                echo "Keystore credentials verified and unlocked successfully!"
+              fi
+            fi
+          fi
+
+          if [ "$KEYSTORE_VALID" != "true" ]; then
+            echo "WARNING: Keystore could not be decrypted with given password or was not provided."
+            echo "Generating self-signed release keystore with provided credentials..."
+            rm -f TMessagesProj/config/exteraGram.jks
+            keytool -genkeypair -v -keystore TMessagesProj/config/exteraGram.jks \
+              -alias "${ACTUAL_KEY_ALIAS}" -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "${ACTUAL_KEY_STORE_PASSWORD}" \
+              -dname "CN=NijikaGram, OU=Nijika, O=NijikaGram, L=Tokyo, ST=Tokyo, C=JP" -noprompt
+            ACTUAL_KEY_PASSWORD="${ACTUAL_KEY_STORE_PASSWORD}"
+          fi
+
           cat << EOF > API_KEYS
           APP_ID = ${ACTUAL_APP_ID}
           APP_HASH = "${ACTUAL_APP_HASH}"
@@ -196,18 +229,6 @@ jobs:
           SIGNING_KEY_ALIAS = ${ACTUAL_KEY_ALIAS}
           SIGNING_KEY_STORE_PASSWORD = ${ACTUAL_KEY_STORE_PASSWORD}
           EOF
-
-          mkdir -p TMessagesProj/config
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > TMessagesProj/config/exteraGram.jks
-            echo "Restored keystore from KEYSTORE_BASE64 secret."
-          else
-            echo "Generating self-signed release keystore..."
-            keytool -genkeypair -v -keystore TMessagesProj/config/exteraGram.jks \
-              -alias "${ACTUAL_KEY_ALIAS}" -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass "${ACTUAL_KEY_STORE_PASSWORD}" -keypass "${ACTUAL_KEY_PASSWORD}" \
-              -dname "CN=NijikaGram, OU=Nijika, O=NijikaGram, L=Tokyo, ST=Tokyo, C=JP"
-          fi
 
           echo "python.build=$(which python3.11)" > local.properties
           echo "sdk.dir=$ANDROID_HOME" >> local.properties
