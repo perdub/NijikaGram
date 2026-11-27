@@ -5,7 +5,7 @@
       "id": "default",
       "resource": "ic_launcher",
       "component": "DefaultIcon",
-      "titleRes": "AppIconDefault",
+      "titleRes": "AppIconNijika",
       "descriptionRes": "AppIconDefaultInfo",
       "background": "@color/ic_background",
       "round": true,
