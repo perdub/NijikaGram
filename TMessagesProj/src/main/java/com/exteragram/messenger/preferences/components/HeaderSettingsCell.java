@@ -88,7 +88,7 @@ public class HeaderSettingsCell extends LinearLayout implements CustomPreference
         titleTextView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
         titleTextView.setTypeface(AndroidUtilities.bold());
         titleTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 20);
-        titleTextView.setText(LocaleController.getString(R.string.exteraAppName));
+        titleTextView.setText("NijikaGram");
         titleTextView.setLines(1);
         titleTextView.setMaxLines(1);
         titleTextView.setSingleLine(true);
@@ -107,14 +107,15 @@ public class HeaderSettingsCell extends LinearLayout implements CustomPreference
         } catch (PackageManager.NameNotFoundException e) {
             throw new RuntimeException(e);
         }
-        var sb = new StringBuilder(BuildVars.BUILD_VERSION_STRING);
+        var sb = new StringBuilder("based on exteraGram\n");
+        sb.append(BuildVars.BUILD_VERSION_STRING);
         if (info != null) {
             sb.append(" (").append(PackageInfoCompat.getLongVersionCode(info)).append(")");
         }
         subtitleTextView.setText(sb);
         subtitleTextView.setGravity(Gravity.CENTER);
-        subtitleTextView.setLines(0);
-        subtitleTextView.setMaxLines(0);
+        subtitleTextView.setLines(2);
+        subtitleTextView.setMaxLines(2);
         subtitleTextView.setSingleLine(false);
         subtitleTextView.setPadding(0, 0, 0, 0);
         addView(subtitleTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER | Gravity.TOP, 60, 2, 60, 28));

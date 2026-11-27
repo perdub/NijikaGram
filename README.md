@@ -1,12 +1,16 @@
 <p align="center">
-  <img src="TMessagesProj/src/main/res-appicons/mipmap-xxxhdpi/ic_launcher.webp" width="96" alt="exteraGram">
+  <img src="TMessagesProj/src/main/res-appicons/mipmap-xxxhdpi/ic_launcher.webp" width="96" alt="NijikaGram">
 </p>
 
-<h1 align="center">exteraGram</h1>
+<h1 align="center">NijikaGram</h1>
 
 <p align="center">
-  A third-party Telegram client for Android, built on the
-  <a href="https://github.com/DrKLO/Telegram">official sources</a>.
+  <b>NijikaGram</b> — форк <a href="https://github.com/exteraSquad/exteraGram">exteraGram</a> с визуальными изменениями и кастомным оформлением (Nijika theme & icons).<br>
+  A fork of exteraGram with visual customizations.
+</p>
+
+<p align="center">
+  A third-party Telegram client for Android, built on top of exteraGram and official Telegram sources.
 </p>
 
 <p align="center">

@@ -77,13 +77,42 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-          cache: 'gradle'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: Install Build Tools & ccache
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ccache
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            ccache-${{ runner.os }}-
+
+      - name: Cache Android NDK
+        id: cache-ndk
+        uses: actions/cache@v4
+        with:
+          path: /usr/local/lib/android/sdk/ndk/29.0.14206865
+          key: ndk-29.0.14206865
 
       - name: Install Android NDK & SDK Components
         run: |
           yes | sudo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          if [ "${{ steps.cache-ndk.outputs.cache-hit }}" != "true" ]; then
+            echo "Installing NDK 29.0.14206865..."
+            echo "y" | sudo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;29.0.14206865" || true
+          else
+            echo "NDK 29.0.14206865 restored from cache."
+          fi
           echo "y" | sudo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
-            "ndk;29.0.14206865" \
             "platforms;android-36" \
             "platforms;android-37.0" \
             "build-tools;36.0.0" \
@@ -143,6 +172,12 @@ jobs:
           BUILD_PYTHON: python3.11
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CCACHE_DIR: /home/runner/.cache/ccache
+          CCACHE_MAXSIZE: 3G
+          CCACHE_COMPRESS: 1
+          CCACHE_COMPRESSLEVEL: 6
+          CMAKE_BUILD_PARALLEL_LEVEL: 4
+          MAKEFLAGS: "-j4"
         run: |
           CHOICE="${{ github.event.inputs.flavor || 'afat' }}"
           echo "Compiling flavor: $CHOICE"
@@ -168,6 +203,9 @@ jobs:
               ./gradlew :TMessagesProj:assembleFullAfatRelease --stacktrace
               ;;
           esac
+
+          echo "=== ccache statistics ==="
+          ccache -s || true
 
       - name: Prepare Release Artifacts
         id: artifacts

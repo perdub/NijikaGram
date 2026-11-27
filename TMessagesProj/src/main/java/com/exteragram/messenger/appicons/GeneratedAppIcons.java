@@ -12,7 +12,7 @@
 
 */
 
-package com.starry.nijikagram.appicons;
+package com.exteragram.messenger.appicons;
 
 import org.telegram.messenger.R;
 
@@ -24,11 +24,11 @@ public final class GeneratedAppIcons {
 
     public static AppIcon[] create() {
         return new AppIcon[]{
-            AppIcon.of("default", "com.starry.nijikagram.DefaultIcon", "always", R.string.AppIconDefault, null, R.string.AppIconDefaultInfo, null, 0, "NijikaGram", null, R.color.ic_background, true, R.mipmap.ic_launcher_foreground, R.drawable.ic_monochrome),
-            AppIcon.of("winter", "com.starry.nijikagram.WinterIcon", "winter", R.string.AppIconWinter, null, R.string.AppIconWinterInfo, null, 0, "NijikaGram", null, R.mipmap.ic_launcher_winter_background, false, R.mipmap.ic_launcher_foreground, R.drawable.ic_monochrome),
-            AppIcon.of("monet", "com.starry.nijikagram.MonetIcon", "monet", R.string.AppIconMonet, null, R.string.AppIconMonetInfo, null, 0, "NijikaGram", null, R.color.ic_background_monet, true, R.drawable.ic_foreground_monet, 0),
-            AppIcon.of("orbit", "com.starry.nijikagram.OrbitIcon", "always", R.string.AppIconOrbit, null, R.string.AppIconOrbitInfo, null, 0, "NijikaGram", null, R.color.ic_background, true, R.mipmap.ic_launcher_orbit_foreground, R.drawable.ic_monochrome_orbit),
-            AppIcon.of("editor", "com.starry.nijikagram.EditorIcon", "always", R.string.AppIconEditor, null, R.string.AppIconEditorInfo, null, 0, "NijikaGram", null, R.mipmap.ic_launcher_editor_background, false, R.mipmap.ic_launcher_editor_foreground, R.drawable.ic_monochrome),
+            AppIcon.of("default", "com.starry.nijikagram.DefaultIcon", "always", R.string.AppIconDefault, null, R.string.AppIconDefaultInfo, null, 0, "exteraGram", null, R.color.ic_background, true, R.mipmap.ic_launcher_foreground, R.drawable.ic_monochrome),
+            AppIcon.of("winter", "com.starry.nijikagram.WinterIcon", "winter", R.string.AppIconWinter, null, R.string.AppIconWinterInfo, null, 0, "exteraGram", null, R.mipmap.ic_launcher_winter_background, false, R.mipmap.ic_launcher_foreground, R.drawable.ic_monochrome),
+            AppIcon.of("monet", "com.starry.nijikagram.MonetIcon", "monet", R.string.AppIconMonet, null, R.string.AppIconMonetInfo, null, 0, "exteraGram", null, R.color.ic_background_monet, true, R.drawable.ic_foreground_monet, 0),
+            AppIcon.of("orbit", "com.starry.nijikagram.OrbitIcon", "always", R.string.AppIconOrbit, null, R.string.AppIconOrbitInfo, null, 0, "exteraGram", null, R.color.ic_background, true, R.mipmap.ic_launcher_orbit_foreground, R.drawable.ic_monochrome_orbit),
+            AppIcon.of("editor", "com.starry.nijikagram.EditorIcon", "always", R.string.AppIconEditor, null, R.string.AppIconEditorInfo, null, 0, "exteraGram", null, R.mipmap.ic_launcher_editor_background, false, R.mipmap.ic_launcher_editor_foreground, R.drawable.ic_monochrome),
             AppIcon.of("mole", "com.starry.nijikagram.MoleIcon", "always", 0, "Mole", 0, null, 0, "whatwherewhywhen", null, R.mipmap.ic_launcher_mole_background, false, R.mipmap.ic_launcher_mole_foreground, R.drawable.ic_monochrome),
             AppIcon.of("echpochmak", "com.starry.nijikagram.EchpochmakIcon", "always", 0, "Echpochmak", 0, null, 0, "whatwherewhywhen", null, R.mipmap.ic_launcher_echpochmak_background, false, R.mipmap.ic_launcher_echpochmak_foreground, R.drawable.ic_monochrome),
             AppIcon.of("avatar", "com.starry.nijikagram.AvatarIcon", "always", 0, "Avatar", 0, null, 0, "cIick_cIack", null, R.mipmap.ic_launcher_avatar_background, false, R.mipmap.ic_launcher_avatar_foreground, R.drawable.ic_monochrome),
@@ -38,23 +38,23 @@ public final class GeneratedAppIcons {
             AppIcon.of("frog", "com.starry.nijikagram.FrogIcon", "always", 0, "Frog", 0, null, 0, "cIick_cIack", null, R.mipmap.ic_launcher_frog_background, false, R.mipmap.ic_launcher_frog_foreground, R.drawable.ic_monochrome),
             AppIcon.of("hamster", "com.starry.nijikagram.HamsterIcon", "always", 0, "Hamster", 0, null, 0, "whatwherewhywhen", null, R.mipmap.ic_launcher_hamster_background, false, R.mipmap.ic_launcher_hamster_foreground, R.drawable.ic_monochrome),
             AppIcon.of("sponge", "com.starry.nijikagram.SpongeIcon", "always", 0, "Sponge", 0, null, 0, "nneeuurr", null, R.mipmap.ic_launcher_sponge_background, false, R.mipmap.ic_launcher_sponge_foreground, R.drawable.ic_monochrome),
-            AppIcon.of("invincible", "com.starry.nijikagram.InvincibleIcon", "always", R.string.AppIconInvincible, null, R.string.AppIconInvincibleInfo, null, 0, "NijikaGram", null, R.mipmap.ic_launcher_invincible_background, false, R.mipmap.ic_launcher_invincible_foreground, R.drawable.ic_monochrome),
+            AppIcon.of("invincible", "com.starry.nijikagram.InvincibleIcon", "always", R.string.AppIconInvincible, null, R.string.AppIconInvincibleInfo, null, 0, "exteraGram", null, R.mipmap.ic_launcher_invincible_background, false, R.mipmap.ic_launcher_invincible_foreground, R.drawable.ic_monochrome),
             AppIcon.of("flappy", "com.starry.nijikagram.FlappyIcon", "always", 0, "Flappy", 0, null, 0, "nneeuurr", null, R.mipmap.ic_launcher_flappy_background, false, R.mipmap.ic_launcher_flappy_foreground, R.drawable.ic_monochrome),
             AppIcon.of("nyan_cat", "com.starry.nijikagram.NyanCatIcon", "always", 0, "Nyan Cat", 0, null, 0, "n1ksly", null, R.mipmap.ic_launcher_nyan_cat_background, false, R.mipmap.ic_launcher_nyan_cat_foreground, R.drawable.ic_monochrome),
-            AppIcon.of("ice_age", "com.starry.nijikagram.IceAgeIcon", "always", R.string.AppIconIceAge, null, R.string.AppIconIceAgeInfo, null, 0, "NijikaGram", null, R.mipmap.ic_launcher_ice_age_background, false, R.mipmap.ic_launcher_ice_age_foreground, R.drawable.ic_monochrome),
+            AppIcon.of("ice_age", "com.starry.nijikagram.IceAgeIcon", "always", R.string.AppIconIceAge, null, R.string.AppIconIceAgeInfo, null, 0, "exteraGram", null, R.mipmap.ic_launcher_ice_age_background, false, R.mipmap.ic_launcher_ice_age_foreground, R.drawable.ic_monochrome),
             AppIcon.of("fish", "com.starry.nijikagram.FishIcon", "always", 0, "Fish", 0, null, 0, "whatwherewhywhen", null, R.mipmap.ic_launcher_fish_background, false, R.mipmap.ic_launcher_fish_foreground, R.drawable.ic_monochrome),
             AppIcon.of("psychosis", "com.starry.nijikagram.PsychosisIcon", "always", 0, "Psychosis", 0, null, 0, "cIick_cIack", null, R.mipmap.ic_launcher_psychosis_background, false, R.mipmap.ic_launcher_psychosis_foreground, R.drawable.ic_monochrome),
             AppIcon.of("xp", "com.starry.nijikagram.XpIcon", "always", 0, "XP", 0, null, 0, "weizoqq", null, R.mipmap.ic_launcher_xp_background, false, R.mipmap.ic_launcher_xp_foreground, R.drawable.ic_monochrome),
             AppIcon.of("nasa", "com.starry.nijikagram.NasaIcon", "always", 0, "NASA", 0, null, 0, "cIick_cIack", null, R.mipmap.ic_launcher_nasa_background, false, R.mipmap.ic_launcher_nasa_foreground, R.drawable.ic_monochrome_nasa),
-            AppIcon.of("cyberpunk", "com.starry.nijikagram.CyberpunkIcon", "always", R.string.AppIconCyberpunk, null, R.string.AppIconCyberpunkInfo, null, 0, "NijikaGram", null, R.color.ic_background_cyberpunk, true, R.mipmap.ic_launcher_cyberpunk_foreground, R.drawable.ic_monochrome_cyberpunk),
-            AppIcon.of("space", "com.starry.nijikagram.SpaceIcon", "always", R.string.AppIconSpace, null, R.string.AppIconSpaceInfo, null, 0, "NijikaGram", null, R.mipmap.ic_launcher_space_background, false, R.mipmap.ic_launcher_space_foreground, R.drawable.ic_monochrome_space),
+            AppIcon.of("cyberpunk", "com.starry.nijikagram.CyberpunkIcon", "always", R.string.AppIconCyberpunk, null, R.string.AppIconCyberpunkInfo, null, 0, "exteraGram", null, R.color.ic_background_cyberpunk, true, R.mipmap.ic_launcher_cyberpunk_foreground, R.drawable.ic_monochrome_cyberpunk),
+            AppIcon.of("space", "com.starry.nijikagram.SpaceIcon", "always", R.string.AppIconSpace, null, R.string.AppIconSpaceInfo, null, 0, "exteraGram", null, R.mipmap.ic_launcher_space_background, false, R.mipmap.ic_launcher_space_foreground, R.drawable.ic_monochrome_space),
             AppIcon.of("jellyfish", "com.starry.nijikagram.JellyfishIcon", "always", 0, "Jellyfish", 0, null, 0, "whatwherewhywhen", null, R.mipmap.ic_launcher_jellyfish_background, false, R.mipmap.ic_launcher_jellyfish_foreground, R.drawable.ic_monochrome),
             AppIcon.of("human", "com.starry.nijikagram.HumanIcon", "always", 0, "Human", 0, null, 0, "cIick_cIack", null, R.mipmap.ic_launcher_human_background, false, R.mipmap.ic_launcher_human_foreground, R.drawable.ic_monochrome),
-            AppIcon.of("sunset", "com.starry.nijikagram.SunsetIcon", "always", R.string.AppIconSunset, null, R.string.AppIconSunsetInfo, null, 0, "NijikaGram", null, R.mipmap.ic_launcher_sunset_background, false, R.mipmap.ic_launcher_sunset_foreground, R.drawable.ic_monochrome),
-            AppIcon.of("amethyst", "com.starry.nijikagram.AmethystIcon", "always", R.string.AppIconAmethyst, null, R.string.AppIconAmethystInfo, null, 0, "NijikaGram", null, R.mipmap.ic_launcher_amethyst_background, false, R.mipmap.ic_launcher_amethyst_foreground, R.drawable.ic_monochrome),
-            AppIcon.of("aurora", "com.starry.nijikagram.AuroraIcon", "always", R.string.AppIconAurora, null, R.string.AppIconAuroraInfo, null, 0, "NijikaGram", null, R.mipmap.ic_launcher_aurora_background, false, R.mipmap.ic_launcher_aurora_foreground, R.drawable.ic_monochrome),
+            AppIcon.of("sunset", "com.starry.nijikagram.SunsetIcon", "always", R.string.AppIconSunset, null, R.string.AppIconSunsetInfo, null, 0, "exteraGram", null, R.mipmap.ic_launcher_sunset_background, false, R.mipmap.ic_launcher_sunset_foreground, R.drawable.ic_monochrome),
+            AppIcon.of("amethyst", "com.starry.nijikagram.AmethystIcon", "always", R.string.AppIconAmethyst, null, R.string.AppIconAmethystInfo, null, 0, "exteraGram", null, R.mipmap.ic_launcher_amethyst_background, false, R.mipmap.ic_launcher_amethyst_foreground, R.drawable.ic_monochrome),
+            AppIcon.of("aurora", "com.starry.nijikagram.AuroraIcon", "always", R.string.AppIconAurora, null, R.string.AppIconAuroraInfo, null, 0, "exteraGram", null, R.mipmap.ic_launcher_aurora_background, false, R.mipmap.ic_launcher_aurora_foreground, R.drawable.ic_monochrome),
             AppIcon.of("osu", "com.starry.nijikagram.OsuIcon", "always", 0, "osu!", 0, null, 0, "ataeshi", null, R.mipmap.ic_launcher_osu_background, false, R.mipmap.ic_launcher_osu_foreground, R.drawable.ic_monochrome),
-            AppIcon.of("google", "com.starry.nijikagram.GoogleIcon", "always", R.string.AppIconGoogle, null, R.string.AppIconGoogleInfo, null, 0, "NijikaGram", null, R.color.white, true, R.mipmap.ic_launcher_google_foreground, R.drawable.ic_monochrome_google),
+            AppIcon.of("google", "com.starry.nijikagram.GoogleIcon", "always", R.string.AppIconGoogle, null, R.string.AppIconGoogleInfo, null, 0, "exteraGram", null, R.color.white, true, R.mipmap.ic_launcher_google_foreground, R.drawable.ic_monochrome_google),
             AppIcon.of("google26", "com.starry.nijikagram.Google26Icon", "always", 0, "Google ’26", 0, null, 0, "Slucket", null, R.color.white, true, R.mipmap.ic_launcher_google26_foreground, R.drawable.ic_monochrome),
         };
     }

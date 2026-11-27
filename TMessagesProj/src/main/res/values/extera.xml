@@ -385,6 +385,7 @@
     <string name="AppIconCyberpunk">Cyberpunk</string>
     <string name="AppIconSpace">Space</string>
     <string name="AppIconIceAge">Ice Age</string>
+    <string name="AppIconDefault">Nijika (Default)</string>
     <string name="AppIconEditor">Editor</string>
     <string name="AppIconOrbit">Orbit</string>
     <string name="AppIconSus">Impostor</string>

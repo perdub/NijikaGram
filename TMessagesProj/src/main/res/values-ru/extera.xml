@@ -312,6 +312,7 @@
 
     <!-- Иконки приложения -->
     <string name="IconPack">Набор иконок</string>
+    <string name="AppIconDefault">Нидзика (По умолчанию)</string>
     <string name="AppIconMonet" translatable="false">Monet</string>
     <string name="AppIconSunset">Закат</string>
     <string name="AppIconAurora">Аврора</string>
