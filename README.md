@@ -49,7 +49,7 @@ ARM build. `beta` is a universal ARM build with beta naming.
 
 1. Clone the repository with its submodules:
    ```bash
-   git clone --recursive --shallow-submodules https://github.com/exteraSquad/exteraGram.git
+   git clone --recursive --shallow-submodules https://github.com/perdub/NijikaGram.git
    ```
    If you cloned without `--recursive`:
    ```bash
@@ -80,6 +80,17 @@ ARM build. `beta` is a universal ARM build with beta naming.
 
 A `full` build compiles the plugins SDK from `plugins-pysdk/` and downloads a prebuilt plugin
 analyzer from GitHub; the analyzer is cached in `Tools/temp` for offline builds.
+
+### Automated Builds & GitHub Actions
+
+The repository includes a ready-to-use GitHub Actions workflow (`.github/workflows/build-release.yml`) that compiles release APKs and automatically publishes them to [GitHub Releases](https://github.com/perdub/NijikaGram/releases).
+
+- **Triggers**: Automatically runs on push to `main` branch, on tags (`v*`), or manually via **Workflow Dispatch** (with flavor selection: `afat`, `arm64`, `all`, `fullAfat`, `liteAfat`).
+- **Secrets**:
+  - `APP_ID`: Telegram App ID (default fallback: official `6`)
+  - `APP_HASH`: Telegram App Hash (default fallback: official `eb06d4abfb49dc3eeb1aeb98ae0f581e`)
+  - `KEYSTORE_BASE64`: Base64-encoded `.jks` signing keystore (automatically generated if not provided)
+  - `KEY_ALIAS`, `KEY_PASSWORD`, `KEY_STORE_PASSWORD`: Keystore credentials
 
 ## Translations
 

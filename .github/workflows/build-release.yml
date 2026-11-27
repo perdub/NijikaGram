@@ -1,0 +1,224 @@
+name: Build and Release NijikaGram
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+    paths-ignore:
+      - 'README.md'
+      - 'LICENSE'
+      - 'ADDITIONAL_TERMS.md'
+      - '.gitignore'
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: 'Build flavor to assemble'
+        required: true
+        default: 'afat'
+        type: choice
+        options:
+          - 'afat'
+          - 'arm64'
+          - 'all'
+          - 'fullAfat'
+          - 'liteAfat'
+      create_release:
+        description: 'Publish GitHub Release'
+        required: true
+        default: true
+        type: boolean
+      draft:
+        description: 'Create as Draft Release'
+        required: false
+        default: false
+        type: boolean
+      prerelease:
+        description: 'Mark as Pre-release'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Release APKs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Free Disk Space
+        run: |
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android/sdk/system-images
+          sudo rm -rf /opt/ghc
+          sudo rm -rf "/usr/local/share/boost"
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+          df -h
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Install Android NDK & SDK Components
+        run: |
+          echo "y" | sudo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "ndk;29.0.14206865" \
+            "platforms;android-36" \
+            "platforms;android-37" \
+            "build-tools;36.0.0" \
+            "cmake;3.22.1"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> $GITHUB_ENV
+
+      - name: Configure API_KEYS, Keystore & local.properties
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_HASH: ${{ secrets.APP_HASH }}
+          MAPS_V2_API: ${{ secrets.MAPS_V2_API }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+        run: |
+          ACTUAL_APP_ID="${APP_ID:-6}"
+          ACTUAL_APP_HASH="${APP_HASH:-eb06d4abfb49dc3eeb1aeb98ae0f581e}"
+          ACTUAL_KEY_ALIAS="${KEY_ALIAS:-key-alias}"
+          ACTUAL_KEY_PASSWORD="${KEY_PASSWORD:-key-password}"
+          ACTUAL_KEY_STORE_PASSWORD="${KEY_STORE_PASSWORD:-keystore-password}"
+
+          cat << EOF > API_KEYS
+          APP_ID = ${ACTUAL_APP_ID}
+          APP_HASH = "${ACTUAL_APP_HASH}"
+          MAPS_V2_API = ${MAPS_V2_API}
+
+          SIGNING_KEY_PASSWORD = ${ACTUAL_KEY_PASSWORD}
+          SIGNING_KEY_ALIAS = ${ACTUAL_KEY_ALIAS}
+          SIGNING_KEY_STORE_PASSWORD = ${ACTUAL_KEY_STORE_PASSWORD}
+          EOF
+
+          mkdir -p TMessagesProj/config
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > TMessagesProj/config/exteraGram.jks
+            echo "Restored keystore from KEYSTORE_BASE64 secret."
+          else
+            echo "Generating self-signed release keystore..."
+            keytool -genkeypair -v -keystore TMessagesProj/config/exteraGram.jks \
+              -alias "${ACTUAL_KEY_ALIAS}" -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "${ACTUAL_KEY_STORE_PASSWORD}" -keypass "${ACTUAL_KEY_PASSWORD}" \
+              -dname "CN=NijikaGram, OU=Nijika, O=NijikaGram, L=Tokyo, ST=Tokyo, C=JP"
+          fi
+
+          echo "python.build=$(which python3.11)" > local.properties
+          echo "sdk.dir=$ANDROID_HOME" >> local.properties
+          echo "ndk.dir=$ANDROID_HOME/ndk/29.0.14206865" >> local.properties
+
+      - name: Make Gradlew Executable
+        run: chmod +x gradlew
+
+      - name: Compile APKs
+        env:
+          BUILD_PYTHON: python3.11
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          CHOICE="${{ github.event.inputs.flavor || 'afat' }}"
+          echo "Compiling flavor: $CHOICE"
+
+          case "$CHOICE" in
+            afat)
+              ./gradlew :TMessagesProj:assembleLiteAfatRelease :TMessagesProj:assembleFullAfatRelease --stacktrace
+              ;;
+            arm64)
+              ./gradlew :TMessagesProj:assembleLiteArm64Release :TMessagesProj:assembleFullArm64Release --stacktrace
+              ;;
+            all)
+              ./gradlew :TMessagesProj:assembleLiteAfatRelease :TMessagesProj:assembleFullAfatRelease \
+                        :TMessagesProj:assembleLiteArm64Release :TMessagesProj:assembleFullArm64Release --stacktrace
+              ;;
+            fullAfat)
+              ./gradlew :TMessagesProj:assembleFullAfatRelease --stacktrace
+              ;;
+            liteAfat)
+              ./gradlew :TMessagesProj:assembleLiteAfatRelease --stacktrace
+              ;;
+            *)
+              ./gradlew :TMessagesProj:assembleFullAfatRelease --stacktrace
+              ;;
+          esac
+
+      - name: Prepare Release Artifacts
+        id: artifacts
+        run: |
+          mkdir -p release_assets
+          find TMessagesProj/build/outputs/apk/ -type f -name "*.apk" -exec cp {} release_assets/ \;
+
+          cd release_assets
+          ls -lh *.apk
+          sha256sum *.apk > sha256sums.txt
+          cat sha256sums.txt
+          cd ..
+
+          VERSION_NAME=$(grep "APP_VERSION_NAME=" gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          VERSION_CODE=$(grep "APP_VERSION_CODE=" gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          echo "version_name=$VERSION_NAME" >> $GITHUB_OUTPUT
+          echo "version_code=$VERSION_CODE" >> $GITHUB_OUTPUT
+
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            TAG_NAME="${{ github.ref_name }}"
+            RELEASE_NAME="NijikaGram ${TAG_NAME}"
+          else
+            TAG_NAME="v${VERSION_NAME}-b${{ github.run_number }}"
+            RELEASE_NAME="NijikaGram v${VERSION_NAME} (Build ${{ github.run_number }})"
+          fi
+          echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT
+          echo "release_name=$RELEASE_NAME" >> $GITHUB_OUTPUT
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: NijikaGram-${{ steps.artifacts.outputs.tag_name }}
+          path: release_assets/*
+          retention-days: 30
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: ${{ github.event.inputs.create_release != 'false' }}
+        with:
+          tag_name: ${{ steps.artifacts.outputs.tag_name }}
+          name: ${{ steps.artifacts.outputs.release_name }}
+          files: |
+            release_assets/*.apk
+            release_assets/sha256sums.txt
+          draft: ${{ github.event.inputs.draft == 'true' }}
+          prerelease: ${{ github.event.inputs.prerelease == 'true' }}
+          generate_release_notes: true
+          body: |
+            ### NijikaGram Release ${{ steps.artifacts.outputs.tag_name }}
+            - **Version:** ${{ steps.artifacts.outputs.version_name }} (`${{ steps.artifacts.outputs.version_code }}`)
+            - **Commit:** `${{ github.sha }}`
+            
+            #### Checksums (SHA-256)
+            ```
+            $(cat release_assets/sha256sums.txt)
+            ```
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
