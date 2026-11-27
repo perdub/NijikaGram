@@ -17,7 +17,7 @@ set(OPTIMIZATION_FLAGS "-O3 -pipe -fno-math-errno -fomit-frame-pointer -ffunctio
 set(CMAKE_CXX_FLAGS "-DANDROID -w ${OPTIMIZATION_FLAGS} -fvisibility-inlines-hidden -flto=thin")
 set(CMAKE_C_FLAGS "-w -std=c11 -DANDROID -D_LARGEFILE_SOURCE=1 -Wno-error=implicit-function-declaration ${OPTIMIZATION_FLAGS} -flto=thin")
 set(CMAKE_ASM_FLAGS "${CFLAGS} -x assembler-with-cpp")
-set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -flto=thin -fuse-ld=lld -Wl,--thinlto-jobs=all -Wl,--threads=all -Wl,--gc-sections -Wl,--icf=safe -Wl,-Bsymbolic -Wl,-z,now -Wl,-z,relro -Wl,--as-needed")
+set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -flto=thin -fuse-ld=lld -Wl,--thinlto-jobs=all -Wl,--gc-sections -Wl,--icf=safe -Wl,-Bsymbolic -Wl,-z,now -Wl,-z,relro -Wl,--as-needed")
 
 if (${ANDROID_ABI} STREQUAL "armeabi-v7a" OR ${ANDROID_ABI} STREQUAL "arm64-v8a")
     enable_language(ASM)
