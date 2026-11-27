@@ -1415,13 +1415,4 @@
     <string name="MaximumReactionsGroupValue_many">%d реакций на сообщение</string>
     <string name="MaximumReactionsGroupValue_other">%d реакций на сообщение</string>
     <string name="MaximumReactionsGroupInfo">Ограничьте количество разных реакций, которые можно поставить на сообщение, включая уже отправленные.</string>
-
-    <!-- Nijika Thematic Statuses -->
-    <string name="NijikaStatusOnline">в STARRY</string>
-    <string name="NijikaStatusLately">на репетиции</string>
-    <string name="NijikaStatusWithinAWeek">записывает треки</string>
-    <string name="NijikaStatusWithinAMonth">в концертном туре</string>
-    <string name="NijikaStatusTyping">сочиняет песню…</string>
-    <string name="NijikaStatusRecordingAudio">записывает демку…</string>
-    <string name="NijikaStatusRecordingVideo">снимает лайв…</string>
 </resources>

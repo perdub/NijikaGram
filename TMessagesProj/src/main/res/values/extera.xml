@@ -1461,13 +1461,4 @@
     <string name="MessageExportStickerToSavedMessages">Sticker sent to **Saved Messages**.</string>
     <string name="MessageExportStickerToUser">Sticker sent to **%1$s**.</string>
     <string name="MessageExportStickerToChats">Sticker sent to **%1$s**.</string>
-
-    <!-- Nijika Thematic Statuses -->
-    <string name="NijikaStatusOnline">at STARRY</string>
-    <string name="NijikaStatusLately">at rehearsal</string>
-    <string name="NijikaStatusWithinAWeek">recording tracks</string>
-    <string name="NijikaStatusWithinAMonth">on concert tour</string>
-    <string name="NijikaStatusTyping">writing lyrics…</string>
-    <string name="NijikaStatusRecordingAudio">recording demo…</string>
-    <string name="NijikaStatusRecordingVideo">streaming live…</string>
 </resources>

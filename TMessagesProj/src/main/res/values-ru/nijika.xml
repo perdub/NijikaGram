@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nijika Thematic Statuses -->
+    <string name="NijikaStatusOnline">в STARRY</string>
+    <string name="NijikaStatusLately">на репетиции</string>
+    <string name="NijikaStatusWithinAWeek">записывает треки</string>
+    <string name="NijikaStatusWithinAMonth">в концертном туре</string>
+    <string name="NijikaStatusTyping">сочиняет песню…</string>
+    <string name="NijikaStatusRecordingAudio">записывает демку…</string>
+    <string name="NijikaStatusRecordingVideo">снимает лайв…</string>
+</resources>
