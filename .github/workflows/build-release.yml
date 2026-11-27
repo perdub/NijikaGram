@@ -81,12 +81,16 @@ jobs:
 
       - name: Install Android NDK & SDK Components
         run: |
+          yes | sudo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           echo "y" | sudo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
             "ndk;29.0.14206865" \
             "platforms;android-36" \
-            "platforms;android-37" \
+            "platforms;android-37.0" \
             "build-tools;36.0.0" \
-            "cmake;3.22.1"
+            "cmake;3.22.1" || true
+          if [ -d "$ANDROID_HOME/platforms/android-37.0" ] && [ ! -d "$ANDROID_HOME/platforms/android-37" ]; then
+            sudo ln -s "$ANDROID_HOME/platforms/android-37.0" "$ANDROID_HOME/platforms/android-37"
+          fi
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> $GITHUB_ENV
 
       - name: Configure API_KEYS, Keystore & local.properties
