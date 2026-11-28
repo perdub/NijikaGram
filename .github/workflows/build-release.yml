@@ -43,6 +43,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+  TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+  TG_API_HOST: ${{ secrets.TG_API_HOST }}
+
 jobs:
   build:
     name: Build Full (${{ matrix.abi }})
@@ -411,56 +416,37 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Start Local Telegram Bot API Server
-        env:
-          APP_ID: ${{ secrets.APP_ID }}
-          APP_HASH: ${{ secrets.APP_HASH }}
-        run: |
-          docker run -d --name tg-bot-api \
-            -p 8081:8081 \
-            -v "$GITHUB_WORKSPACE:/workspace" \
-            -e TELEGRAM_API_ID="${APP_ID}" \
-            -e TELEGRAM_API_HASH="${APP_HASH}" \
-            -e TELEGRAM_LOCAL=true \
-            aiogram/telegram-bot-api:latest
-
-          echo "Waiting for Telegram Bot API server..."
-          for i in $(seq 1 30); do
-            if curl -s http://localhost:8081/ > /dev/null 2>&1; then
-              echo "Telegram Bot API server is ready."
-              break
-            fi
-            sleep 1
-          done
-
       - name: Send APKs to Telegram Group
         if: env.TG_BOT_TOKEN != '' && env.TG_CHAT_ID != ''
         env:
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          TG_API_HOST: ${{ secrets.TG_API_HOST }}
         run: |
           TAG_NAME="${{ steps.artifacts.outputs.tag_name }}"
           VERSION_NAME="${{ steps.artifacts.outputs.version_name }}"
           COMMIT_SHORT="${GITHUB_SHA:0:7}"
+          TG_HOST="${TG_API_HOST:-https://mangobox.tranny.eu.cc}"
 
           cd release_assets
           for apk in *.apk; do
             if [ -f "$apk" ]; then
               FILESIZE="$(du -h "$apk" | cut -f1)"
-              echo "Sending $apk ($FILESIZE) via local Telegram Bot API..."
+              echo "Sending $apk ($FILESIZE) via ${TG_HOST}..."
 
               CAPTION="🚀 <b>NijikaGram Full</b> <code>${TAG_NAME}</code>"$'\n'"📦 <code>${apk}</code> (${FILESIZE})"$'\n'"🔖 Commit: <code>${COMMIT_SHORT}</code>"
 
-              curl -s -S -X POST "http://localhost:8081/bot${TG_BOT_TOKEN}/sendDocument" \
+              RESP=$(curl -s -S -X POST "${TG_HOST%/}/bot${TG_BOT_TOKEN}/sendDocument" \
                 -F "chat_id=${TG_CHAT_ID}" \
                 -F "document=@${apk}" \
                 -F "caption=${CAPTION}" \
-                -F "parse_mode=HTML" || echo "Failed to send $apk"
-              echo ""
+                -F "parse_mode=HTML")
+              echo "Response: $RESP"
+
+              if ! echo "$RESP" | grep -q '"ok":true'; then
+                echo "❌ Failed to send $apk to Telegram!"
+                exit 1
+              fi
+              echo "✅ Successfully sent $apk"
             fi
           done
-
-      - name: Stop Local Telegram Bot API Server
-        if: always()
-        run: |
-          docker rm -f tg-bot-api || true
