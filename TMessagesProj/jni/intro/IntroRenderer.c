@@ -2160,42 +2160,69 @@ JNIEXPORT void Java_org_telegram_messenger_Intro_onDrawFrame(JNIEnv *env, jclass
         draw_ic(1);
     }
 
+    // Continuous idle floating parameters
+    float idle_y = sinf(time_local * 2.6f) * 5.5f;
+    float idle_rot = sinf(time_local * 1.8f) * 4.0f;
+    float idle_scale = 1.0f + 0.025f * sinf(time_local * 3.2f);
+
     if (current_page == 0) {
         rglNormalDraw();
+        float tt = (float) (-M_PI * 125.0f / 180.0f + time * M_PI * 2 * 1.5f);
+        float plane_scale;
+        float plane_y = 0.0f;
+        float plane_rot = 0.0f;
+
+        if (tt < 0) {
+            plane_scale = t(0, 1, 0.03f, 0.25f, FastOutSlowIn);
+            plane_rot = 0;
+            plane_y = 0;
+        } else {
+            plane_scale = 1.0f * idle_scale;
+            plane_rot = idle_rot;
+            plane_y = idle_y;
+        }
+
         if (direct == 0) {
             telegram_sphere.params.alpha = t(0, 1, 0, duration_const * 0.9f, Linear);
-            scale = 1;
-
-            telegram_sphere.params.scale = xyzMake(scale, scale, 1);
+            telegram_sphere.params.scale = xyzMake(1, 1, 1);
             draw_textured_shape(&telegram_sphere, main_matrix, NORMAL);
-
-            float tt = MINf(0, (float) (-M_PI * 125.0f / 180.0f + time * M_PI * 2 * 1.5f));
-            float scale = t(0, 1, 0.03f, 0.25f, FastOutSlowIn);
-            telegram_plane.params.scale = xyzMake(scale, scale, 1);
-
-            if (tt < D2R(125)) {
-                glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-                draw_textured_shape(&telegram_plane, main_matrix, NORMAL_ONE);
-                draw_textured_shape(&telegram_mask, main_matrix, NORMAL);
+        } else {
+            float sph_alpha = t(1.0f, 0.0f, 0, duration_const * 0.7f, Linear);
+            float sph_scale = t(1.0f, 0.2f, 0, duration_const * 0.7f, EaseIn);
+            telegram_sphere.params.alpha = sph_alpha;
+            telegram_sphere.params.scale = xyzMake(sph_scale, sph_scale, 1);
+            if (sph_alpha > 0.01f) {
+                draw_textured_shape(&telegram_sphere, main_matrix, NORMAL);
             }
         }
+
+        glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+        telegram_plane.params.alpha = 1.0f;
+        telegram_plane.params.position = xyzMake(scroll_offset * 30.0f, plane_y, 0);
+        telegram_plane.params.rotation = plane_rot;
+        telegram_plane.params.scale = xyzMake(plane_scale, plane_scale, 1);
+        draw_textured_shape(&telegram_plane, main_matrix, NORMAL_ONE);
+
     } else if (current_page == 1) {
         rglNormalDraw();
         if (direct == 1) {
-            telegram_sphere.params.alpha = t(1, 0, 0, duration_const, Linear);
-            draw_textured_shape(&telegram_sphere, main_matrix, NORMAL);
-
-            double tt = time * M_PI * 2 * 1.5f;
-
-            float scale = t(1, 0, 0.03f, 0.25f, FastOutSlowIn);
-            telegram_plane.params.scale = xyzMake(scale, scale, 1);
-
-            if (tt < D2R(125)) {
-                glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-                draw_textured_shape(&telegram_plane, main_matrix, NORMAL_ONE);
-                draw_textured_shape(&telegram_mask, main_matrix, NORMAL);
+            float sph_alpha = t(1.0f, 0.0f, 0, duration_const * 0.5f, Linear);
+            if (sph_alpha > 0.01f) {
+                telegram_sphere.params.alpha = sph_alpha;
+                float sph_scale = t(1.0f, 0.2f, 0, duration_const * 0.5f, EaseIn);
+                telegram_sphere.params.scale = xyzMake(sph_scale, sph_scale, 1);
+                draw_textured_shape(&telegram_sphere, main_matrix, NORMAL);
             }
         }
+
+        glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+        float target_scale = 1.35f;
+        float p1_scale = (direct == 1 ? t(1.0f, target_scale, 0, duration_const, EaseOut) : target_scale) * idle_scale;
+        telegram_plane.params.alpha = 1.0f;
+        telegram_plane.params.position = xyzMake(scroll_offset * 30.0f, idle_y, 0);
+        telegram_plane.params.rotation = idle_rot;
+        telegram_plane.params.scale = xyzMake(p1_scale, p1_scale, 1);
+        draw_textured_shape(&telegram_plane, main_matrix, NORMAL_ONE);
     } else if (current_page == 2) {
         rglNormalDraw();
 
@@ -2346,6 +2373,16 @@ JNIEXPORT void Java_org_telegram_messenger_Intro_onDrawFrame(JNIEnv *env, jclass
             powerful_infinity_white.params.position.y = -6;
             draw_textured_shape(&powerful_infinity_white, main_matrix, NORMAL_ONE);
         }
+
+        // Page 2: Dorito smooth transition, floating with icons
+        rglNormalDraw();
+        glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+        float p2_scale = (direct == 1 ? t(1.35f, 1.22f, 0, duration_const, EaseOut) : 1.22f) * idle_scale;
+        telegram_plane.params.alpha = 1.0f;
+        telegram_plane.params.position = xyzMake(scroll_offset * 30.0f, idle_y, 0);
+        telegram_plane.params.rotation = idle_rot;
+        telegram_plane.params.scale = xyzMake(p2_scale, p2_scale, 1);
+        draw_textured_shape(&telegram_plane, main_matrix, NORMAL_ONE);
     } else if (current_page == 3) {
         if (direct == 1) {
             ribbon1.params.position.x = 0;
@@ -2479,87 +2516,39 @@ JNIEXPORT void Java_org_telegram_messenger_Intro_onDrawFrame(JNIEnv *env, jclass
                 powerful_infinity.params.alpha = 1;
                 draw_textured_shape(&powerful_infinity, main_matrix, NORMAL_ONE);
             }
+
+            // Page 3: Dorito in center with glowing stars/infinity around it
+            rglNormalDraw();
+            glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+            float p3_scale = 1.25f * idle_scale;
+            telegram_plane.params.alpha = 1.0f;
+            telegram_plane.params.position = xyzMake(scroll_offset * 30.0f, idle_y, 0);
+            telegram_plane.params.rotation = idle_rot;
+            telegram_plane.params.scale = xyzMake(p3_scale, p3_scale, 1);
+            draw_textured_shape(&telegram_plane, main_matrix, NORMAL_ONE);
         }
     } else if (current_page == 4) {
-        private_stroke.params.scale = xyzMake(1, 1, 1);
-
         private_scroll_offset = scroll_offset * 5;
 
+        // Page 4: Dorito + Red Polka-Dot Bow swaying back and forth
         rglNormalDraw();
         glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+        float p4_scale = 1.15f * idle_scale;
+        telegram_plane.params.alpha = 1.0f;
+        telegram_plane.params.position = xyzMake(-20.0f + scroll_offset * 25.0f, idle_y, 0);
+        telegram_plane.params.rotation = idle_rot;
+        telegram_plane.params.scale = xyzMake(p4_scale, p4_scale, 1);
+        draw_textured_shape(&telegram_plane, main_matrix, NORMAL_ONE);
 
-        scale = t(1, 2, 0, duration_const, EaseOut);
-        if (scale < 1.5) {
-            powerful_mask.params.scale = xyzMake(scale, scale, 1);
-        }
+        // Nijika's big red bow with white polka dots rotating back and forth!
+        float bow_rot = sinf(time_local * 2.4f) * 22.0f;
+        float bow_scale = t(0.4f, 1.05f, 0, duration_const, EaseOut) * (1.0f + 0.02f * cosf(time_local * 3.0f));
+        private_door.params.alpha = t(0.0f, 1.0f, 0, duration_const * 0.7f, EaseOut);
+        private_door.params.position = xyzMake(28.0f + scroll_offset * 25.0f + sinf(time_local * 2.4f) * 3.0f, -14.0f + idle_y, 0);
+        private_door.params.rotation = bow_rot;
+        private_door.params.scale = xyzMake(bow_scale, bow_scale, 1);
+        draw_textured_shape(&private_door, main_matrix, NORMAL_ONE);
 
-        if (direct == 1) {
-            privateLayer.rotation = private_scroll_offset + t(-90, 0, 0, duration_const, EaseOut);
-        } else {
-            privateLayer.rotation = private_scroll_offset + t(90, 0, 0, duration_const * private_back_k, EaseOut);
-        }
-
-        mat4x4_layer(private_matrix, privateLayer, 1, 0);
-
-        if (direct == 1) {
-            glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-            powerful_infinity.params.position.y = -6;
-            powerful_infinity.params.alpha = t(1, 0, 0, duration_const * 0.25f, EaseIn);
-            draw_textured_shape(&powerful_infinity, main_matrix, NORMAL_ONE);
-        }
-
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-        if (direct == 1) {
-            glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-            scale = t(0.5f, 1.0f, 0, duration_const, EaseOut);
-            private_door.params.scale = xyzMake(scale, scale, 1);
-            private_door.params.alpha = t(.0, 1.0f, 0, duration_const, EaseOut);
-            draw_textured_shape(&private_door, main_matrix, NORMAL_ONE);
-
-            glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-            private_stroke.params.rotation = private_scroll_offset;
-            private_stroke.params.alpha = 1;
-            private_stroke.params.position = xyzMake(0, 0, 0);
-            scale = t(63, 63 * 2, 0, duration_const, EaseOut);
-            change_rounded_rectangle_stroked(&private_stroke, CSizeMake(scale, scale), scale / 2.0f);
-            draw_shape(&private_stroke, main_matrix);
-
-            glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-            float k = .0;
-            scale = t(0.5f, 1.0f, duration_const * k, duration_const, EaseOut);
-            private_keyhole_body.params.rotation = private_scroll_offset;
-            private_keyhole_body.params.scale = xyzMake(scale, scale, 1);
-            private_keyhole_body.params.alpha = t(.0, 1.0f, duration_const * k, duration_const, EaseOut);
-            draw_safe(0, 1, t(0, 1, 0, duration_const, Linear));
-        } else {
-            glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-            scale = t(0.5f, 1.0f, 0, duration_const * private_back_k, EaseOut);
-            private_door.params.scale = xyzMake(scale, scale, 1);
-            private_door.params.alpha = t(.0, 1.0f, 0, duration_const * private_back_k, EaseOut);
-            draw_textured_shape(&private_door, main_matrix, NORMAL_ONE);
-
-            glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-            private_stroke.params.rotation = private_scroll_offset;
-            private_stroke.params.alpha = t(0, 1, 0, duration_const * 0.25f, Linear);
-            private_stroke.params.position = xyzMake(0, 0, 0);
-            scale = t(63, 63 * 2, 0, duration_const * private_back_k, EaseOut);
-            change_rounded_rectangle_stroked(&private_stroke, CSizeMake(scale, scale), scale / 2.0f);
-            draw_shape(&private_stroke, main_matrix);
-
-            glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-            scale = t(00.5f, 1.0, 0, duration_const * private_back_k, EaseOut);
-            private_keyhole_body.params.rotation = private_scroll_offset;
-            private_keyhole_body.params.scale = xyzMake(scale, scale, 1);
-            private_keyhole_body.params.alpha = t(.0, 1.0f, 0, duration_const * private_back_k, EaseOut);
-
-            if (time < duration_const * .4) {
-                cloud_cover.params.position.y = t_reversed(118 / 2 + 50, 118 / 2, duration_const * 0.8f * private_back_k, duration_const * private_back_k, EaseOut);
-                draw_shape(&cloud_cover, main_matrix);
-            }
-
-            draw_safe(0, t(0, 1, duration_const * private_back_k * 0.0f, duration_const * private_back_k, Linear), t(0, 1, 0, duration_const, Linear));
-        }
     } else if (current_page == 5) {
         float private_fade_k = 0.5f;
 
@@ -2570,6 +2559,14 @@ JNIEXPORT void Java_org_telegram_messenger_Intro_onDrawFrame(JNIEnv *env, jclass
         private_door.params.scale = xyzMake(scale, scale, 1);
         private_door.params.alpha = t(1, 0, 0, duration_const * private_fade_k * 0.5f, EaseOut);
         draw_textured_shape(&private_door, main_matrix, NORMAL_ONE);
+
+        // Page 5: Dorito with clouds and band members
+        float p5_scale = 1.20f * idle_scale;
+        telegram_plane.params.alpha = 1.0f;
+        telegram_plane.params.position = xyzMake(scroll_offset * 30.0f, idle_y, 0);
+        telegram_plane.params.rotation = idle_rot;
+        telegram_plane.params.scale = xyzMake(p5_scale, p5_scale, 1);
+        draw_textured_shape(&telegram_plane, main_matrix, NORMAL_ONE);
 
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         private_stroke.params.rotation = private_scroll_offset;

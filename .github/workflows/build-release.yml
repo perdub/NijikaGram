@@ -432,6 +432,27 @@ jobs:
           for apk in *.apk; do
             if [ -f "$apk" ]; then
               FILESIZE="$(du -h "$apk" | cut -f1)"
+              FILESIZE_BYTES=$(stat -c%s "$apk" 2>/dev/null || stat -f%z "$apk" 2>/dev/null || echo 0)
+
+              if [ "$FILESIZE_BYTES" -gt 98000000 ]; then
+                echo "⚠️ $apk is $FILESIZE (>98MB, exceeds Cloudflare 100MB body limit). Sending release link..."
+                RELEASE_URL="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG_NAME}"
+                TEXT="🚀 <b>NijikaGram Full</b> <code>${TAG_NAME}</code>"$'\n'"📦 <code>${apk}</code> (${FILESIZE})"$'\n'"⚠️ <i>Файл больше 100MB (лимит Cloudflare). Доступен в релизах:</i>"$'\n'"🔗 <a href=\"${RELEASE_URL}\">Скачать с GitHub Releases</a>"
+                RESP=$(curl -s -S -X POST "${TG_HOST%/}/bot${TG_BOT_TOKEN}/sendMessage" \
+                  -d "chat_id=${TG_CHAT_ID}" \
+                  -d "text=${TEXT}" \
+                  -d "parse_mode=HTML" \
+                  -d "disable_web_page_preview=false")
+                echo "Response: $RESP"
+
+                if ! echo "$RESP" | grep -q '"ok":true'; then
+                  echo "❌ Failed to send release link to Telegram!"
+                  exit 1
+                fi
+                echo "✅ Successfully sent release link for $apk"
+                continue
+              fi
+
               echo "Sending $apk ($FILESIZE) via ${TG_HOST}..."
 
               CAPTION="🚀 <b>NijikaGram Full</b> <code>${TAG_NAME}</code>"$'\n'"📦 <code>${apk}</code> (${FILESIZE})"$'\n'"🔖 Commit: <code>${COMMIT_SHORT}</code>"

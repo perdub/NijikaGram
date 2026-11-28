@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Nijika Thematic Statuses -->
-    <string name="NijikaStatusOnline">at STARRY</string>
+    <string name="NijikaStatusOnline">at Starry</string>
     <string name="NijikaStatusLately">at rehearsal</string>
     <string name="NijikaStatusWithinAWeek">recording tracks</string>
     <string name="NijikaStatusWithinAMonth">on concert tour</string>

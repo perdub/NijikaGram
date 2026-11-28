@@ -296,6 +296,6 @@ class UnknownSourcesBottomSheet(fragment: BaseFragment, onConfirm: () -> Unit) :
         private const val ITEM_HORIZONTAL_PADDING = 27f
         private const val ITEM_TEXT_PADDING = 68f
         private const val ICON_SIZE = 24f
-        private const val READ_TIME = 30
+        private const val READ_TIME = 10
     }
 }
