@@ -13,17 +13,16 @@ on:
       - '.gitignore'
   workflow_dispatch:
     inputs:
-      flavor:
-        description: 'Build flavor to assemble'
+      abi:
+        description: 'Target ABI (all, arm64, armv7, afat)'
         required: true
-        default: 'arm64'
+        default: 'all'
         type: choice
         options:
-          - 'arm64'
-          - 'afat'
           - 'all'
-          - 'fullAfat'
-          - 'liteAfat'
+          - 'arm64'
+          - 'armv7'
+          - 'afat'
       create_release:
         description: 'Publish GitHub Release'
         required: true
@@ -46,19 +45,38 @@ concurrency:
 
 jobs:
   build:
-    name: Build Release APKs
+    name: Build Full (${{ matrix.abi }})
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        abi:
+          - arm64
+          - armv7
+          - afat
 
     steps:
+      - name: Check if ABI selected
+        id: check-abi
+        run: |
+          SELECTED="${{ github.event.inputs.abi || 'all' }}"
+          if [ "$SELECTED" = "all" ] || [ "$SELECTED" = "${{ matrix.abi }}" ]; then
+            echo "should_run=true" >> $GITHUB_OUTPUT
+          else
+            echo "should_run=false" >> $GITHUB_OUTPUT
+          fi
+
       - name: Checkout repository
+        if: steps.check-abi.outputs.should_run == 'true'
         uses: actions/checkout@v4
         with:
           submodules: recursive
           fetch-depth: 0
 
       - name: Free Disk Space & Setup Swap
+        if: steps.check-abi.outputs.should_run == 'true'
         run: |
           sudo rm -rf /usr/share/dotnet
           sudo rm -rf /usr/local/lib/android/sdk/system-images
@@ -75,23 +93,27 @@ jobs:
           df -h
 
       - name: Set up Python 3.11
+        if: steps.check-abi.outputs.should_run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Set up JDK 17
+        if: steps.check-abi.outputs.should_run == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
       - name: Setup Gradle
+        if: steps.check-abi.outputs.should_run == 'true'
         uses: gradle/actions/setup-gradle@v4
         with:
           validate-wrappers: false
           cache-read-only: false
 
       - name: Configure Maven Central Mirror & Network Settings
+        if: steps.check-abi.outputs.should_run == 'true'
         run: |
           mkdir -p ~/.gradle/init.d
           cat << 'EOF' > ~/.gradle/init.d/01-mirror.gradle
@@ -140,19 +162,23 @@ jobs:
           EOF
 
       - name: Install Build Tools & ccache
+        if: steps.check-abi.outputs.should_run == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y ccache
 
       - name: Cache ccache
+        if: steps.check-abi.outputs.should_run == 'true'
         uses: actions/cache@v4
         with:
           path: ~/.cache/ccache
-          key: ccache-${{ runner.os }}-${{ github.sha }}
+          key: ccache-${{ runner.os }}-${{ matrix.abi }}-${{ github.sha }}
           restore-keys: |
+            ccache-${{ runner.os }}-${{ matrix.abi }}-
             ccache-${{ runner.os }}-
 
       - name: Cache Android NDK
+        if: steps.check-abi.outputs.should_run == 'true'
         id: cache-ndk
         uses: actions/cache@v4
         with:
@@ -160,6 +186,7 @@ jobs:
           key: ndk-29.0.14206865
 
       - name: Install Android NDK & SDK Components
+        if: steps.check-abi.outputs.should_run == 'true'
         run: |
           yes | sudo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           if [ "${{ steps.cache-ndk.outputs.cache-hit }}" != "true" ]; then
@@ -179,6 +206,7 @@ jobs:
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> $GITHUB_ENV
 
       - name: Configure API_KEYS, Keystore & local.properties
+        if: steps.check-abi.outputs.should_run == 'true'
         env:
           APP_ID: ${{ secrets.APP_ID }}
           APP_HASH: ${{ secrets.APP_HASH }}
@@ -242,9 +270,11 @@ jobs:
           echo "ndk.dir=$ANDROID_HOME/ndk/29.0.14206865" >> local.properties
 
       - name: Make Gradlew Executable
+        if: steps.check-abi.outputs.should_run == 'true'
         run: chmod +x gradlew
 
-      - name: Compile APKs
+      - name: Compile Full APK
+        if: steps.check-abi.outputs.should_run == 'true'
         env:
           BUILD_PYTHON: python3.11
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -256,26 +286,18 @@ jobs:
           CMAKE_BUILD_PARALLEL_LEVEL: 2
           MAKEFLAGS: "-j2"
         run: |
-          CHOICE="${{ github.event.inputs.flavor || 'arm64' }}"
-          echo "Compiling flavor: $CHOICE"
+          ABI="${{ matrix.abi }}"
+          echo "Compiling Full flavor for: $ABI"
 
-          case "$CHOICE" in
-            afat)
-              ./gradlew :TMessagesProj:assembleLiteAfatRelease --stacktrace
-              ./gradlew :TMessagesProj:assembleFullAfatRelease --stacktrace
-              ;;
+          case "$ABI" in
             arm64)
-              ./gradlew :TMessagesProj:assembleLiteArm64Release :TMessagesProj:assembleFullArm64Release --stacktrace
+              ./gradlew :TMessagesProj:assembleFullArm64Release --stacktrace
               ;;
-            all)
-              ./gradlew :TMessagesProj:assembleLiteAfatRelease :TMessagesProj:assembleFullAfatRelease \
-                        :TMessagesProj:assembleLiteArm64Release :TMessagesProj:assembleFullArm64Release --stacktrace
+            armv7)
+              ./gradlew :TMessagesProj:assembleFullArmv7Release --stacktrace
               ;;
-            fullAfat)
+            afat)
               ./gradlew :TMessagesProj:assembleFullAfatRelease --stacktrace
-              ;;
-            liteAfat)
-              ./gradlew :TMessagesProj:assembleLiteAfatRelease --stacktrace
               ;;
             *)
               ./gradlew :TMessagesProj:assembleFullAfatRelease --stacktrace
@@ -285,11 +307,57 @@ jobs:
           echo "=== ccache statistics ==="
           ccache -s || true
 
+      - name: Upload Flavor APK Artifact
+        if: steps.check-abi.outputs.should_run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ matrix.abi }}
+          path: TMessagesProj/build/outputs/apk/**/*.apk
+          retention-days: 7
+
+      - name: Send Failure Notification to Telegram
+        if: failure() && steps.check-abi.outputs.should_run == 'true' && env.TG_BOT_TOKEN != '' && env.TG_CHAT_ID != ''
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          TG_API_HOST: ${{ secrets.TG_API_HOST }}
+        run: |
+          COMMIT_SHORT="${GITHUB_SHA:0:7}"
+          RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          TEXT="❌ <b>Сборка NijikaGram Full (${{ matrix.abi }}) не удалась!</b>"$'\n\n'
+          TEXT+="🔖 <b>Коммит:</b> <code>${COMMIT_SHORT}</code>"$'\n'
+          TEXT+="🔍 <a href=\"${RUN_URL}\">Логи сборки на GitHub Actions</a>"
+
+          TG_HOST="${TG_API_HOST:-https://mangobox.tranny.eu.cc}"
+          curl -s -S -X POST "${TG_HOST%/}/bot${TG_BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${TG_CHAT_ID}" \
+            -d "text=${TEXT}" \
+            -d "parse_mode=HTML" \
+            -d "disable_web_page_preview=true" || echo "Failed to send failure notification"
+
+  release:
+    name: Publish Release & Send to Telegram
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    if: always() && !contains(needs.build.result, 'failure') && !contains(needs.build.result, 'cancelled')
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all APK artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: all_apks
+          pattern: apk-*
+          merge-multiple: true
+
       - name: Prepare Release Artifacts
         id: artifacts
         run: |
           mkdir -p release_assets
-          find TMessagesProj/build/outputs/apk/ -type f -name "*.apk" -exec cp {} release_assets/ \;
+          find all_apks/ -type f -name "*.apk" -exec cp {} release_assets/ \;
 
           cd release_assets
           ls -lh *.apk
@@ -312,7 +380,7 @@ jobs:
           echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT
           echo "release_name=$RELEASE_NAME" >> $GITHUB_OUTPUT
 
-      - name: Upload Artifacts
+      - name: Upload Combined Release Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: NijikaGram-${{ steps.artifacts.outputs.tag_name }}
@@ -348,14 +416,11 @@ jobs:
           APP_ID: ${{ secrets.APP_ID }}
           APP_HASH: ${{ secrets.APP_HASH }}
         run: |
-          ACTUAL_APP_ID="${APP_ID}"
-          ACTUAL_APP_HASH="${APP_HASH}"
-
           docker run -d --name tg-bot-api \
             -p 8081:8081 \
             -v "$GITHUB_WORKSPACE:/workspace" \
-            -e TELEGRAM_API_ID="$ACTUAL_APP_ID" \
-            -e TELEGRAM_API_HASH="$ACTUAL_APP_HASH" \
+            -e TELEGRAM_API_ID="${APP_ID}" \
+            -e TELEGRAM_API_HASH="${APP_HASH}" \
             -e TELEGRAM_LOCAL=true \
             aiogram/telegram-bot-api:latest
 
@@ -384,7 +449,7 @@ jobs:
               FILESIZE="$(du -h "$apk" | cut -f1)"
               echo "Sending $apk ($FILESIZE) via local Telegram Bot API..."
 
-              CAPTION="🚀 <b>NijikaGram</b> <code>${TAG_NAME}</code>"$'\n'"📦 <code>${apk}</code> (${FILESIZE})"$'\n'"🔖 Commit: <code>${COMMIT_SHORT}</code>"
+              CAPTION="🚀 <b>NijikaGram Full</b> <code>${TAG_NAME}</code>"$'\n'"📦 <code>${apk}</code> (${FILESIZE})"$'\n'"🔖 Commit: <code>${COMMIT_SHORT}</code>"
 
               curl -s -S -X POST "http://localhost:8081/bot${TG_BOT_TOKEN}/sendDocument" \
                 -F "chat_id=${TG_CHAT_ID}" \
@@ -399,27 +464,3 @@ jobs:
         if: always()
         run: |
           docker rm -f tg-bot-api || true
-
-      - name: Send Failure Notification to Telegram
-        if: failure() && env.TG_BOT_TOKEN != '' && env.TG_CHAT_ID != ''
-        env:
-          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          TG_API_HOST: ${{ secrets.TG_API_HOST }}
-        run: |
-          COMMIT_SHORT="${GITHUB_SHA:0:7}"
-          RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          COMMIT_MSG=$(git log -1 --pretty=%s)
-
-          TEXT="❌ <b>Сборка NijikaGram не удалась!</b>"$'\n\n'
-          TEXT+="🔖 <b>Коммит:</b> <code>${COMMIT_SHORT}</code> - ${COMMIT_MSG}"$'\n'
-          TEXT+="👤 <b>Автор:</b> ${{ github.actor }}"$'\n'
-          TEXT+="🌿 <b>Ветка:</b> <code>${{ github.ref_name }}</code>"$'\n\n'
-          TEXT+="🔍 <a href=\"${RUN_URL}\">Логи сборки на GitHub Actions</a>"
-
-          TG_HOST="${TG_API_HOST:-https://mangobox.tranny.eu.cc}"
-          curl -s -S -X POST "${TG_HOST%/}/bot${TG_BOT_TOKEN}/sendMessage" \
-            -d "chat_id=${TG_CHAT_ID}" \
-            -d "text=${TEXT}" \
-            -d "parse_mode=HTML" \
-            -d "disable_web_page_preview=true" || echo "Failed to send failure notification"
