@@ -58,13 +58,18 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: Free Disk Space
+      - name: Free Disk Space & Setup Swap
         run: |
           sudo rm -rf /usr/share/dotnet
           sudo rm -rf /usr/local/lib/android/sdk/system-images
           sudo rm -rf /opt/ghc
           sudo rm -rf "/usr/local/share/boost"
           sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+          sudo fallocate -l 10G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=10240
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
           df -h
 
       - name: Set up Python 3.11
@@ -246,15 +251,16 @@ jobs:
           CCACHE_MAXSIZE: 3G
           CCACHE_COMPRESS: 1
           CCACHE_COMPRESSLEVEL: 6
-          CMAKE_BUILD_PARALLEL_LEVEL: 4
-          MAKEFLAGS: "-j4"
+          CMAKE_BUILD_PARALLEL_LEVEL: 2
+          MAKEFLAGS: "-j2"
         run: |
           CHOICE="${{ github.event.inputs.flavor || 'afat' }}"
           echo "Compiling flavor: $CHOICE"
 
           case "$CHOICE" in
             afat)
-              ./gradlew :TMessagesProj:assembleLiteAfatRelease :TMessagesProj:assembleFullAfatRelease --stacktrace
+              ./gradlew :TMessagesProj:assembleLiteAfatRelease --stacktrace
+              ./gradlew :TMessagesProj:assembleFullAfatRelease --stacktrace
               ;;
             arm64)
               ./gradlew :TMessagesProj:assembleLiteArm64Release :TMessagesProj:assembleFullArm64Release --stacktrace
