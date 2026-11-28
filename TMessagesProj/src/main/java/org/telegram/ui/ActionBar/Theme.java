@@ -3996,7 +3996,7 @@ public class Theme {
         themeInfo.previewInColor = 0xffffffff;
         themeInfo.previewOutColor = 0xffd0e6ff;
         themeInfo.firstAccentIsDefault = true;
-        themeInfo.currentAccentId = DEFALT_THEME_ACCENT_ID;
+        themeInfo.currentAccentId = 7;
         themeInfo.sortIndex = 1;
         themeInfo.setAccentColorOptions(
                 new int[]    { 0xFF5890C5,                     0xFF239853,                    0xFFCE5E82,                    0xFF7F63C3,                    0xFF2491AD,                    0xFF299C2F,                    0xFF8854B4,                    0xFF328ACF,                    0xFF43ACC7,                    0xFF52AC44,                    0xFFCD5F93,                    0xFFD28036,                    0xFF8366CC,                    0xFFCE4E57,                    0xFFD3AE40,                    0xFF7B88AB},
@@ -4196,10 +4196,10 @@ public class Theme {
             String theme = preferences.getString("theme", null);
             if ("Default".equals(theme)) {
                 applyingTheme = themesDict.get("Blue");
-                applyingTheme.currentAccentId = DEFALT_THEME_ACCENT_ID;
+                applyingTheme.currentAccentId = 7;
             } else if ("Dark".equals(theme)) {
                 applyingTheme = themeDarkBlue;
-                applyingTheme.currentAccentId = 9;
+                applyingTheme.currentAccentId = 7;
             } else if (theme != null) {
                 applyingTheme = themesDict.get(theme);
                 if (applyingTheme != null && !themeConfig.contains("lastDayTheme")) {
@@ -4212,10 +4212,10 @@ public class Theme {
             theme = preferences.getString("nighttheme", null);
             if ("Default".equals(theme)) {
                 applyingTheme = themesDict.get("Blue");
-                applyingTheme.currentAccentId = DEFALT_THEME_ACCENT_ID;
+                applyingTheme.currentAccentId = 7;
             } else if ("Dark".equals(theme)) {
                 currentNightTheme = themeDarkBlue;
-                themeDarkBlue.currentAccentId = 9;
+                themeDarkBlue.currentAccentId = 7;
             } else if (theme != null) {
                 ThemeInfo t = themesDict.get(theme);
                 if (t != null) {
@@ -4234,7 +4234,11 @@ public class Theme {
             for (ThemeInfo info : themesDict.values()) {
                 if (info.assetName != null && info.accentBaseColor != 0) {
                     String accents = themeConfig.getString("accents_" + info.assetName, null);
-                    info.currentAccentId = themeConfig.getInt("accent_current_" + info.assetName, info.firstAccentIsDefault ? DEFALT_THEME_ACCENT_ID : 0);
+                    int defaultAcc = "bluebubbles.attheme".equals(info.assetName) || "darkblue.attheme".equals(info.assetName) ? 7 : (info.firstAccentIsDefault ? DEFALT_THEME_ACCENT_ID : 0);
+                    info.currentAccentId = themeConfig.getInt("accent_current_" + info.assetName, defaultAcc);
+                    if (("bluebubbles.attheme".equals(info.assetName) || "darkblue.attheme".equals(info.assetName)) && (info.currentAccentId == DEFALT_THEME_ACCENT_ID || info.currentAccentId == 9) && !themeConfig.getBoolean("accent_user_selected_" + info.assetName, false)) {
+                        info.currentAccentId = 7;
+                    }
                     ArrayList<ThemeAccent> newAccents = new ArrayList<>();
                     if (!TextUtils.isEmpty(accents)) {
                         try {
@@ -4368,7 +4372,7 @@ public class Theme {
                         sortAccents(info);
                     }
                     if (info.themeAccentsMap != null && info.themeAccentsMap.get(info.currentAccentId) == null) {
-                        info.currentAccentId = info.firstAccentIsDefault ? DEFALT_THEME_ACCENT_ID : 0;
+                        info.currentAccentId = "bluebubbles.attheme".equals(info.assetName) || "darkblue.attheme".equals(info.assetName) ? 7 : (info.firstAccentIsDefault ? DEFALT_THEME_ACCENT_ID : 0);
                     }
                     info.loadWallpapers(themeConfig);
                     ThemeAccent accent = info.getAccent(false);

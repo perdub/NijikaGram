@@ -1600,6 +1600,23 @@ public class LocaleController {
         return localeInfo == null || TextUtils.isEmpty(localeInfo.name) ? getString("LanguageName", R.string.LanguageName) : localeInfo.name;
     }
 
+    private static boolean isIntroOrNijikaResource(String key, int res) {
+        if (res == R.string.Page1Message || res == R.string.Page2Message || res == R.string.Page3Message ||
+            res == R.string.Page4Message || res == R.string.Page5Message || res == R.string.Page6Message ||
+            res == R.string.Page1Title || res == R.string.Page2Title || res == R.string.Page3Title ||
+            res == R.string.Page4Title || res == R.string.Page5Title || res == R.string.Page6Title ||
+            res == R.string.NijikaStatusOnline || res == R.string.NijikaStatusLately ||
+            res == R.string.NijikaStatusWithinAWeek || res == R.string.NijikaStatusWithinAMonth ||
+            res == R.string.NijikaStatusTyping || res == R.string.NijikaStatusRecordingAudio ||
+            res == R.string.NijikaStatusRecordingVideo) {
+            return true;
+        }
+        if (key != null && (key.startsWith("Page") || key.startsWith("NijikaStatus"))) {
+            return true;
+        }
+        return false;
+    }
+
     private String getStringInternal(String key, int res) {
         return getStringInternal(key, null, res);
     }
@@ -1607,6 +1624,18 @@ public class LocaleController {
     private String getStringInternal(String key, String fallback, int res) {
         if (isAppNameResource(key, res)) {
             return LocaleUtils.getAppName();
+        }
+        if (isIntroOrNijikaResource(key, res)) {
+            checkLocalizationInternal();
+            String internal = localizationInternal.getByResNameOrResId(ApplicationLoader.applicationContext, key, res);
+            if (internal != null && !internal.isEmpty()) {
+                return internal;
+            }
+            try {
+                if (res != 0) {
+                    return ApplicationLoader.applicationContext.getString(res);
+                }
+            } catch (Exception ignore) {}
         }
         String value = getStringV2(key, res, fallback);
         if (value == null) {
@@ -5057,7 +5086,7 @@ public class LocaleController {
         final Context context = ApplicationLoader.applicationContext;
         String value;
 
-        if (BuildVars.USE_CLOUD_STRINGS) {
+        if (BuildVars.USE_CLOUD_STRINGS && !isIntroOrNijikaResource(key, stringRes)) {
             value = localizationExternal.getByResNameOrResId(context, key, stringRes);
             if (value != null) {
                 return value;

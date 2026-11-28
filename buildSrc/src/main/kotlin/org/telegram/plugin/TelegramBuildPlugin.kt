@@ -23,6 +23,7 @@ class TelegramBuildPlugin : Plugin<Project> {
                     project.fileTree("src/main/res") {
                         include("values-*/strings.xml")
                         include("values-*/extera.xml")
+                        include("values-*/nijika.xml")
                     }
                 )
 

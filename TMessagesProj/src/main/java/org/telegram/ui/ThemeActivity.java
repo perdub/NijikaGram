@@ -2530,6 +2530,9 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                                 Theme.switchThemeWithReveal(currentTheme, currentType == THEME_TYPE_NIGHT, accent.id, view1);
                                 EmojiThemes.saveCustomTheme(currentTheme, accent.id);
                                 Theme.turnOffAutoNight(ThemeActivity.this);
+                                if (currentTheme.assetName != null) {
+                                    ApplicationLoader.applicationContext.getSharedPreferences("themeconfig", android.content.Context.MODE_PRIVATE).edit().putBoolean("accent_user_selected_" + currentTheme.assetName, true).apply();
+                                }
                             } else {
                                 presentFragment(new ThemePreviewActivity(currentTheme, false, ThemePreviewActivity.SCREEN_TYPE_ACCENT_COLOR, MonetAccentHelper.canEditAccent(accent), currentType == THEME_TYPE_NIGHT));
                             }
