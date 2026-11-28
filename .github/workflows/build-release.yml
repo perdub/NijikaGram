@@ -16,11 +16,11 @@ on:
       flavor:
         description: 'Build flavor to assemble'
         required: true
-        default: 'afat'
+        default: 'arm64'
         type: choice
         options:
-          - 'afat'
           - 'arm64'
+          - 'afat'
           - 'all'
           - 'fullAfat'
           - 'liteAfat'
@@ -256,7 +256,7 @@ jobs:
           CMAKE_BUILD_PARALLEL_LEVEL: 2
           MAKEFLAGS: "-j2"
         run: |
-          CHOICE="${{ github.event.inputs.flavor || 'afat' }}"
+          CHOICE="${{ github.event.inputs.flavor || 'arm64' }}"
           echo "Compiling flavor: $CHOICE"
 
           case "$CHOICE" in
@@ -405,6 +405,7 @@ jobs:
         env:
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          TG_API_HOST: ${{ secrets.TG_API_HOST }}
         run: |
           COMMIT_SHORT="${GITHUB_SHA:0:7}"
           RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
@@ -416,7 +417,8 @@ jobs:
           TEXT+="🌿 <b>Ветка:</b> <code>${{ github.ref_name }}</code>"$'\n\n'
           TEXT+="🔍 <a href=\"${RUN_URL}\">Логи сборки на GitHub Actions</a>"
 
-          curl -s -S -X POST "https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage" \
+          TG_HOST="${TG_API_HOST:-https://mangobox.tranny.eu.cc}"
+          curl -s -S -X POST "${TG_HOST%/}/bot${TG_BOT_TOKEN}/sendMessage" \
             -d "chat_id=${TG_CHAT_ID}" \
             -d "text=${TEXT}" \
             -d "parse_mode=HTML" \
