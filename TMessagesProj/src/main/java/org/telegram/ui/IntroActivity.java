@@ -610,8 +610,18 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
                 String lower = ssb.toString().toLowerCase();
                 int idx = lower.indexOf("нидзик");
                 int len = 8;
-                if (idx == -1) {
-                    idx = lower.indexOf("nijika");
+                if (idx != -1) {
+                    int end = idx;
+                    while (end < lower.length() && Character.isLetter(lower.charAt(end))) {
+                        end++;
+                    }
+                    len = end - idx;
+                } else {
+                    int first = lower.indexOf("nijika");
+                    if (first != -1) {
+                        int second = lower.indexOf("nijika", first + 6);
+                        idx = second != -1 ? second : first;
+                    }
                     len = 6;
                 }
                 if (idx != -1) {
