@@ -8,18 +8,4 @@
     <string name="NijikaStatusTyping">writing lyrics…</string>
     <string name="NijikaStatusRecordingAudio">recording demo…</string>
     <string name="NijikaStatusRecordingVideo">streaming live…</string>
-
-    <!-- Intro view -->
-    <string name="Page1Title">NijikaGram</string>
-    <string name="Page2Title">Fast</string>
-    <string name="Page3Title">Free</string>
-    <string name="Page4Title">Secure</string>
-    <string name="Page5Title">Powerful</string>
-    <string name="Page6Title">Cloud-Based</string>
-    <string name="Page1Message">The most **kawaii** and **musical** Telegram fork.</string>
-    <string name="Page2Message">**NijikaGram** delivers messages at the tempo of Kessoku Band.</string>
-    <string name="Page3Message">**NijikaGram** provides free unlimited cloud storage for music and pictures of **Nijika**.</string>
-    <string name="Page4Message">**NijikaGram** protects your chats as securely as Seika protects STARRY.</string>
-    <string name="Page5Message">**NijikaGram** has no limits on the size of your tracks, audio and memes.</string>
-    <string name="Page6Message">In **NijikaGram** you can message any member of Kessoku Band (not guaranteed).</string>
 </resources>

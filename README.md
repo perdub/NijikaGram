@@ -91,8 +91,8 @@ The repository includes a ready-to-use GitHub Actions workflow (`.github/workflo
 
 - **Triggers**: Automatically runs on push to `main` branch, on tags (`v*`), or manually via **Workflow Dispatch** (with flavor selection: `afat`, `arm64`, `all`, `fullAfat`, `liteAfat`).
 - **Secrets**:
-  - `APP_ID`: Telegram App ID (default fallback: official `21724`)
-  - `APP_HASH`: Telegram App Hash (default fallback: official `3e0cb5efcd52300aec5994fdfc5bdc16`)
+  - `APP_ID`: Telegram App ID (configure in GitHub Secrets)
+  - `APP_HASH`: Telegram App Hash (configure in GitHub Secrets)
   - `KEYSTORE_BASE64`: Base64-encoded `.jks` signing keystore (automatically generated if not provided)
   - `KEY_ALIAS`, `KEY_PASSWORD`, `KEY_STORE_PASSWORD`: Keystore credentials
 

@@ -181,8 +181,8 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
         run: |
-          ACTUAL_APP_ID="${APP_ID:-21724}"
-          ACTUAL_APP_HASH="${APP_HASH:-3e0cb5efcd52300aec5994fdfc5bdc16}"
+          ACTUAL_APP_ID="${APP_ID}"
+          ACTUAL_APP_HASH="${APP_HASH}"
           ACTUAL_KEY_ALIAS="${KEY_ALIAS:-key-alias}"
           ACTUAL_KEY_PASSWORD="${KEY_PASSWORD:-key-password}"
           ACTUAL_KEY_STORE_PASSWORD="${KEY_STORE_PASSWORD:-keystore-password}"
@@ -340,8 +340,8 @@ jobs:
           APP_ID: ${{ secrets.APP_ID }}
           APP_HASH: ${{ secrets.APP_HASH }}
         run: |
-          ACTUAL_APP_ID="${APP_ID:-21724}"
-          ACTUAL_APP_HASH="${APP_HASH:-3e0cb5efcd52300aec5994fdfc5bdc16}"
+          ACTUAL_APP_ID="${APP_ID}"
+          ACTUAL_APP_HASH="${APP_HASH}"
 
           docker run -d --name tg-bot-api \
             -p 8081:8081 \

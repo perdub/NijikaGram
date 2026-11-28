@@ -8,18 +8,4 @@
     <string name="NijikaStatusTyping">сочиняет песню…</string>
     <string name="NijikaStatusRecordingAudio">записывает демку…</string>
     <string name="NijikaStatusRecordingVideo">снимает лайв…</string>
-
-    <!-- Intro view -->
-    <string name="Page1Title">NijikaGram</string>
-    <string name="Page2Title">Быстрый</string>
-    <string name="Page3Title">Бесплатный</string>
-    <string name="Page4Title">Безопасный</string>
-    <string name="Page5Title">Мощный</string>
-    <string name="Page6Title">Облачный</string>
-    <string name="Page1Message">Самый **кавайный** и **музыкальный** форк Телеграма.</string>
-    <string name="Page2Message">**NijikaGram** доставляет сообщения со скоростью ритма Kessoku Band.</string>
-    <string name="Page3Message">**NijikaGram** предоставляет бесплатное безлимитное хранилище для музыки и картинок с **Нидзикой**.</string>
-    <string name="Page4Message">**NijikaGram** защищает Вашу переписку так же надёжно, как Сэйка защищает клуб STARRY.</string>
-    <string name="Page5Message">В **NijikaGram** нет ограничений на размер Ваших треков, аудио и мемов.</string>
-    <string name="Page6Message">В **NijikaGram** можно писать любым членам Kessoku Band (но это не точно).</string>
 </resources>
