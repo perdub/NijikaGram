@@ -414,12 +414,12 @@ JNIEXPORT void Java_org_telegram_messenger_Intro_onDrawFrame(JNIEnv *env, jclass
     float span_x = MINf(w, h * 0.65f);
     float resp_scale = clampf(MINf(w, h) / 360.0f, 0.85f, 1.35f);
 
-    // Keyframe poses across the 6 intro slides
-    const float kx[NUM_INTRO_PAGES]     = {  0.00f,  0.28f, -0.27f,  0.18f, -0.22f,  0.00f };
-    const float ky[NUM_INTRO_PAGES]     = { -0.19f, -0.05f,  0.02f, -0.22f,  0.15f, -0.18f };
-    const float kscale[NUM_INTRO_PAGES] = {  1.50f,  2.45f,  2.15f,  1.80f,  2.50f,  1.70f };
-    const float krot[NUM_INTRO_PAGES]   = {  0.00f, -16.0f,  32.0f, -42.0f,  14.0f,  -8.0f };
-    const float kalpha[NUM_INTRO_PAGES] = {  1.00f,  0.92f,  0.92f,  0.95f,  0.92f,  1.00f };
+    // Keyframe poses across the 6 intro slides (kept in the upper area above the title & text)
+    const float kx[NUM_INTRO_PAGES]     = {  0.00f,  0.24f, -0.24f,  0.16f, -0.20f,  0.00f };
+    const float ky[NUM_INTRO_PAGES]     = { -0.24f, -0.23f, -0.25f, -0.28f, -0.22f, -0.24f };
+    const float kscale[NUM_INTRO_PAGES] = {  1.55f,  2.15f,  1.95f,  1.65f,  1.85f,  1.75f };
+    const float krot[NUM_INTRO_PAGES]   = {  0.00f, -16.0f,  32.0f, -38.0f,  14.0f,  -8.0f };
+    const float kalpha[NUM_INTRO_PAGES] = {  1.00f,  1.00f,  1.00f,  1.00f,  1.00f,  1.00f };
 
     float page_pos = clampf((float) current_page + scroll_offset, 0.0f, (float) (NUM_INTRO_PAGES - 1));
     int idx = (int) floorf(page_pos);
@@ -437,12 +437,12 @@ JNIEXPORT void Java_org_telegram_messenger_Intro_onDrawFrame(JNIEnv *env, jclass
     float target_rot = lerpf(krot[idx], krot[idx + 1], frac);
     float target_alpha = lerpf(kalpha[idx], kalpha[idx + 1], frac);
 
-    // Nijika's red polka-dot bow appears smoothly on slide 4 diagonally opposite the triangle
+    // Nijika's red polka-dot bow appears smoothly on slide 4 in the upper-right alongside the triangle
     float bow_presence = clampf(1.0f - fabsf(page_pos - 4.0f) * 1.45f, 0.0f, 1.0f);
     float bow_ease = bow_presence * bow_presence * (3.0f - 2.0f * bow_presence);
     float bow_target_x = 0.20f * span_x;
-    float bow_target_y = -0.20f * h;
-    float bow_target_scale = (0.45f + 0.85f * bow_ease) * resp_scale;
+    float bow_target_y = -0.25f * h;
+    float bow_target_scale = (0.40f + 0.80f * bow_ease) * resp_scale;
     float bow_target_rot = -12.0f + 12.0f * bow_ease;
     float bow_target_alpha = bow_ease;
 

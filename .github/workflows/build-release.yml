@@ -49,6 +49,246 @@ env:
   TG_API_HOST: ${{ secrets.TG_API_HOST }}
 
 jobs:
+  build_lite_fast:
+    name: Build Lite Fast Preview (arm64)
+    runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_dispatch' || github.event.inputs.abi == 'all' || github.event.inputs.abi == 'arm64'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Free Disk Space & Setup Swap
+        run: |
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android/sdk/system-images
+          sudo rm -rf /opt/ghc
+          sudo rm -rf "/usr/local/share/boost"
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+          sudo swapoff -a || true
+          sudo rm -f /swapfile
+          sudo fallocate -l 8G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=8192
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          validate-wrappers: false
+          cache-read-only: false
+
+      - name: Configure Maven Central Mirror & Network Settings
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat << 'EOF' > ~/.gradle/init.d/01-mirror.gradle
+          allprojects {
+              buildscript {
+                  repositories {
+                      all { ArtifactRepository repo ->
+                          if (repo instanceof MavenArtifactRepository) {
+                              def url = repo.url.toString()
+                              if (url.contains("repo.maven.apache.org") || url.contains("repo1.maven.org")) {
+                                  repo.url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                              }
+                          }
+                      }
+                  }
+              }
+              repositories {
+                  all { ArtifactRepository repo ->
+                      if (repo instanceof MavenArtifactRepository) {
+                          def url = repo.url.toString()
+                          if (url.contains("repo.maven.apache.org") || url.contains("repo1.maven.org")) {
+                              repo.url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                          }
+                      }
+                  }
+              }
+          }
+          settingsEvaluated { settings ->
+              settings.pluginManagement.repositories.all { ArtifactRepository repo ->
+                  if (repo instanceof MavenArtifactRepository) {
+                      def url = repo.url.toString()
+                      if (url.contains("repo.maven.apache.org") || url.contains("repo1.maven.org")) {
+                          repo.url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                      }
+                  }
+              }
+              settings.dependencyResolutionManagement.repositories.all { ArtifactRepository repo ->
+                  if (repo instanceof MavenArtifactRepository) {
+                      def url = repo.url.toString()
+                      if (url.contains("repo.maven.apache.org") || url.contains("repo1.maven.org")) {
+                          repo.url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                      }
+                  }
+              }
+          }
+          EOF
+
+      - name: Install Build Tools & ccache
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ccache
+
+      - name: Cache ccache (Lite Fast)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ runner.os }}-lite-fast-${{ github.sha }}
+          restore-keys: |
+            ccache-${{ runner.os }}-lite-fast-
+
+      - name: Cache Android NDK
+        id: cache-ndk
+        uses: actions/cache@v4
+        with:
+          path: /usr/local/lib/android/sdk/ndk/29.0.14206865
+          key: ndk-29.0.14206865
+
+      - name: Install Android NDK & SDK Components
+        run: |
+          yes | sudo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          if [ "${{ steps.cache-ndk.outputs.cache-hit }}" != "true" ]; then
+            echo "y" | sudo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;29.0.14206865" || true
+          fi
+          echo "y" | sudo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platforms;android-36" \
+            "platforms;android-37.0" \
+            "build-tools;36.0.0" \
+            "cmake;3.22.1" || true
+          if [ -d "$ANDROID_HOME/platforms/android-37.0" ] && [ ! -d "$ANDROID_HOME/platforms/android-37" ]; then
+            sudo ln -s "$ANDROID_HOME/platforms/android-37.0" "$ANDROID_HOME/platforms/android-37"
+          fi
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> $GITHUB_ENV
+
+      - name: Configure API_KEYS, Keystore & local.properties
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_HASH: ${{ secrets.APP_HASH }}
+          MAPS_V2_API: ${{ secrets.MAPS_V2_API }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+        run: |
+          ACTUAL_APP_ID="${APP_ID}"
+          ACTUAL_APP_HASH="${APP_HASH}"
+          ACTUAL_KEY_ALIAS="${KEY_ALIAS:-key-alias}"
+          ACTUAL_KEY_PASSWORD="${KEY_PASSWORD:-key-password}"
+          ACTUAL_KEY_STORE_PASSWORD="${KEY_STORE_PASSWORD:-keystore-password}"
+
+          mkdir -p TMessagesProj/config
+          KEYSTORE_VALID=false
+
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > TMessagesProj/config/exteraGram.jks
+            mkdir -p /tmp/build_signing
+            javac -d /tmp/build_signing .github/scripts/KeystoreManager.java
+            if java -cp /tmp/build_signing KeystoreManager TMessagesProj/config/exteraGram.jks \
+                "$ACTUAL_KEY_STORE_PASSWORD" "$ACTUAL_KEY_ALIAS" "$ACTUAL_KEY_PASSWORD" /tmp/signing.env; then
+              source /tmp/signing.env
+              if [ "$KEYSTORE_STATUS" = "OK" ]; then
+                ACTUAL_KEY_STORE_PASSWORD="$SIGNING_STORE_PASS"
+                ACTUAL_KEY_ALIAS="$SIGNING_ALIAS"
+                ACTUAL_KEY_PASSWORD="$SIGNING_KEY_PASS"
+                KEYSTORE_VALID=true
+              fi
+            fi
+          fi
+
+          if [ "$KEYSTORE_VALID" != "true" ]; then
+            rm -f TMessagesProj/config/exteraGram.jks
+            keytool -genkeypair -v -keystore TMessagesProj/config/exteraGram.jks \
+              -alias "${ACTUAL_KEY_ALIAS}" -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "${ACTUAL_KEY_STORE_PASSWORD}" \
+              -dname "CN=NijikaGram, OU=Nijika, O=NijikaGram, L=Tokyo, ST=Tokyo, C=JP" -noprompt
+            ACTUAL_KEY_PASSWORD="${ACTUAL_KEY_STORE_PASSWORD}"
+          fi
+
+          cat << EOF > API_KEYS
+          APP_ID = ${ACTUAL_APP_ID}
+          APP_HASH = "${ACTUAL_APP_HASH}"
+          MAPS_V2_API = ${MAPS_V2_API}
+
+          SIGNING_KEY_PASSWORD = ${ACTUAL_KEY_PASSWORD}
+          SIGNING_KEY_ALIAS = ${ACTUAL_KEY_ALIAS}
+          SIGNING_KEY_STORE_PASSWORD = ${ACTUAL_KEY_STORE_PASSWORD}
+          EOF
+
+          echo "python.build=$(which python3.11)" > local.properties
+          echo "sdk.dir=$ANDROID_HOME" >> local.properties
+          echo "ndk.dir=$ANDROID_HOME/ndk/29.0.14206865" >> local.properties
+
+      - name: Compile Lite Arm64 Fast Preview APK
+        env:
+          BUILD_PYTHON: python3.11
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CCACHE_DIR: /home/runner/.cache/ccache
+          CCACHE_MAXSIZE: 3G
+          CCACHE_COMPRESS: 1
+          CCACHE_COMPRESSLEVEL: 6
+          CMAKE_BUILD_PARALLEL_LEVEL: 4
+          MAKEFLAGS: "-j4"
+        run: |
+          chmod +x gradlew
+          ./gradlew :TMessagesProj:assembleLiteArm64Debug -PNIJIKA_FAST_BUILD=true --stacktrace
+          ccache -s || true
+
+      - name: Upload Lite Fast Preview Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-lite-arm64-fast
+          path: TMessagesProj/build/outputs/apk/**/*.apk
+          retention-days: 7
+
+      - name: Send Lite Fast Preview APK to Telegram
+        if: env.TG_BOT_TOKEN != '' && env.TG_CHAT_ID != ''
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          TG_API_HOST: ${{ secrets.TG_API_HOST }}
+        run: |
+          BASE_VERSION_NAME=$(grep "APP_VERSION_NAME=" gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          VERSION_NAME="${BASE_VERSION_NAME}.${{ github.run_number }}"
+          COMMIT_SHORT="${GITHUB_SHA:0:7}"
+          TG_HOST="${TG_API_HOST:-https://mangobox.tranny.eu.cc}"
+
+          mkdir -p fast_preview_apk
+          find TMessagesProj/build/outputs/apk/ -type f -name "*.apk" -exec cp {} fast_preview_apk/ \;
+          cd fast_preview_apk
+          for apk in *.apk; do
+            if [ -f "$apk" ]; then
+              FILESIZE="$(du -h "$apk" | cut -f1)"
+              CAPTION="⚡ <b>NijikaGram Lite Fast Preview</b> <code>v${VERSION_NAME}</code>"$'\n'"📦 <code>${apk}</code> (${FILESIZE})"$'\n'"🔖 Commit: <code>${COMMIT_SHORT}</code>"
+              RESP=$(curl -s -S -X POST "${TG_HOST%/}/bot${TG_BOT_TOKEN}/sendDocument" \
+                -F "chat_id=${TG_CHAT_ID}" \
+                -F "document=@${apk}" \
+                -F "caption=${CAPTION}" \
+                -F "parse_mode=HTML")
+              echo "Response: $RESP"
+              if ! echo "$RESP" | grep -q '"ok":true'; then
+                echo "❌ Failed to send $apk to Telegram!"
+                exit 1
+              fi
+              echo "✅ Sent fast preview $apk"
+            fi
+          done
+
   build:
     name: Build Full (${{ matrix.abi }})
     runs-on: ubuntu-latest

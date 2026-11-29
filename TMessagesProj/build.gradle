@@ -53,6 +53,10 @@ apply plugin: 'com.google.firebase.crashlytics'
 apply plugin: 'androidx.baselineprofile'
 
 def isPmBuild = "false"
+def fastBuildFlag = project.hasProperty("NIJIKA_FAST_BUILD") && project.property("NIJIKA_FAST_BUILD").toString().toBoolean()
+def ciRunNumber = System.getenv("GITHUB_RUN_NUMBER")?.trim()
+def hasCiRunNumber = ciRunNumber && ciRunNumber.isInteger()
+def resolvedVersionName = hasCiRunNumber ? "${APP_VERSION_NAME}.${ciRunNumber}" : APP_VERSION_NAME
 def abiConfig = [
         armv7: ['armeabi-v7a', 1, 'armeabi-v7a'],
         x86  : ['x86', 2, 'x86'],
@@ -95,9 +99,6 @@ android {
         localProperties.load(project.rootProject.file('API_KEYS').newDataInputStream())
     }
 
-    def ciRunNumber = System.getenv("GITHUB_RUN_NUMBER")?.trim()
-    def resolvedVersionName = (ciRunNumber && ciRunNumber.isInteger()) ? "${APP_VERSION_NAME}.${ciRunNumber}" : APP_VERSION_NAME
-
     defaultConfig {
         applicationId = APP_PACKAGE
         versionCode = Integer.parseInt(APP_VERSION_CODE)
@@ -124,6 +125,9 @@ android {
             cmake {
                 version = '4.0.0+'
                 arguments '-DANDROID_PLATFORM=android-23' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                if (fastBuildFlag) {
+                    arguments '-DNIJIKA_FAST_BUILD=ON'
+                }
             }
         }
     }
@@ -298,15 +302,13 @@ androidComponents {
         def abi = abiConfig.containsKey(apiFlavorName) ? abiConfig[apiFlavorName][2] : 'universal'
         def abiVersionCode = abiConfig.containsKey(apiFlavorName) ? abiConfig[apiFlavorName][1] : 9
         def baseVersionCode = android.defaultConfig.versionCode
-        def ciRunNumber = System.getenv("GITHUB_RUN_NUMBER")?.trim()
-        def hasRunNumber = ciRunNumber && ciRunNumber.isInteger()
-        def runSuffix = hasRunNumber ? "-b${ciRunNumber}" : ""
-        def effectiveVersionCode = hasRunNumber
+        def fastTag = fastBuildFlag ? "-fast" : ""
+        def effectiveVersionCode = hasCiRunNumber
                 ? (baseVersionCode * 10000 + Integer.parseInt(ciRunNumber)) * 10 + abiVersionCode
                 : baseVersionCode * (isPmBuild == "true" ? 100 : 10) + abiVersionCode
 
         variant.outputs.each { output ->
-            output.outputFileName.set("exteraGram-${appTypeFlavorName}-${buildTypePrefix}${abi}-${formattedDate}${runSuffix}.apk")
+            output.outputFileName.set("NijikaGram-${resolvedVersionName}-${appTypeFlavorName}-${buildTypePrefix}${abi}${fastTag}-${formattedDate}.apk")
             output.versionCode.set(effectiveVersionCode)
         }
     }
