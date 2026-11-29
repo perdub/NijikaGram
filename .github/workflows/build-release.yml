@@ -370,8 +370,10 @@ jobs:
           cat sha256sums.txt
           cd ..
 
-          VERSION_NAME=$(grep "APP_VERSION_NAME=" gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
-          VERSION_CODE=$(grep "APP_VERSION_CODE=" gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          BASE_VERSION_NAME=$(grep "APP_VERSION_NAME=" gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          BASE_VERSION_CODE=$(grep "APP_VERSION_CODE=" gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          VERSION_NAME="${BASE_VERSION_NAME}.${{ github.run_number }}"
+          VERSION_CODE=$((BASE_VERSION_CODE * 10000 + ${{ github.run_number }}))
           echo "version_name=$VERSION_NAME" >> $GITHUB_OUTPUT
           echo "version_code=$VERSION_CODE" >> $GITHUB_OUTPUT
 
@@ -379,7 +381,7 @@ jobs:
             TAG_NAME="${{ github.ref_name }}"
             RELEASE_NAME="NijikaGram ${TAG_NAME}"
           else
-            TAG_NAME="v${VERSION_NAME}-b${{ github.run_number }}"
+            TAG_NAME="v${BASE_VERSION_NAME}-b${{ github.run_number }}"
             RELEASE_NAME="NijikaGram v${VERSION_NAME} (Build ${{ github.run_number }})"
           fi
           echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT

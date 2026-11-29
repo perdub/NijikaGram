@@ -95,12 +95,15 @@ android {
         localProperties.load(project.rootProject.file('API_KEYS').newDataInputStream())
     }
 
+    def ciRunNumber = System.getenv("GITHUB_RUN_NUMBER")?.trim()
+    def resolvedVersionName = (ciRunNumber && ciRunNumber.isInteger()) ? "${APP_VERSION_NAME}.${ciRunNumber}" : APP_VERSION_NAME
+
     defaultConfig {
         applicationId = APP_PACKAGE
         versionCode = Integer.parseInt(APP_VERSION_CODE)
         minSdkVersion 24
         targetSdkVersion 36
-        versionName = APP_VERSION_NAME
+        versionName = resolvedVersionName
 
         ksp {
             arg("room.schemaLocation", "$projectDir/schemas")
@@ -184,7 +187,7 @@ android {
             shrinkResources false
             multiDexEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            buildConfigField "String", "BUILD_VERSION_STRING", "\"$APP_VERSION_NAME\""
+            buildConfigField "String", "BUILD_VERSION_STRING", "\"$resolvedVersionName\""
             buildConfigField "boolean", "DEBUG_VERSION", "true"
             buildConfigField "boolean", "IS_PM_BUILD", isPmBuild
             matchingFallbacks = ['release']
@@ -198,7 +201,7 @@ android {
             multiDexEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             ndk.debugSymbolLevel = 'FULL'
-            buildConfigField "String", "BUILD_VERSION_STRING", "\"$APP_VERSION_NAME\""
+            buildConfigField "String", "BUILD_VERSION_STRING", "\"$resolvedVersionName\""
             buildConfigField "boolean", "DEBUG_VERSION", "false"
             buildConfigField "boolean", "IS_PM_BUILD", isPmBuild
         }
@@ -295,10 +298,16 @@ androidComponents {
         def abi = abiConfig.containsKey(apiFlavorName) ? abiConfig[apiFlavorName][2] : 'universal'
         def abiVersionCode = abiConfig.containsKey(apiFlavorName) ? abiConfig[apiFlavorName][1] : 9
         def baseVersionCode = android.defaultConfig.versionCode
+        def ciRunNumber = System.getenv("GITHUB_RUN_NUMBER")?.trim()
+        def hasRunNumber = ciRunNumber && ciRunNumber.isInteger()
+        def runSuffix = hasRunNumber ? "-b${ciRunNumber}" : ""
+        def effectiveVersionCode = hasRunNumber
+                ? (baseVersionCode * 10000 + Integer.parseInt(ciRunNumber)) * 10 + abiVersionCode
+                : baseVersionCode * (isPmBuild == "true" ? 100 : 10) + abiVersionCode
 
         variant.outputs.each { output ->
-            output.outputFileName.set("exteraGram-${appTypeFlavorName}-${buildTypePrefix}${abi}-${formattedDate}.apk")
-            output.versionCode.set(baseVersionCode * (isPmBuild == "true" ? 100 : 10) + abiVersionCode)
+            output.outputFileName.set("exteraGram-${appTypeFlavorName}-${buildTypePrefix}${abi}-${formattedDate}${runSuffix}.apk")
+            output.versionCode.set(effectiveVersionCode)
         }
     }
 }

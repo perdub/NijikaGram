@@ -109,7 +109,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
     private TextView switchLanguageTextView;
     private GradientDrawable startMessagingButtonBackground;
     private TextView startMessagingButton;
-    private FrameLayout frameLayout2;
+    private TextureView textureView;
     private FrameLayout frameContainerView;
 
     private RLottieDrawable darkThemeDrawable;
@@ -119,7 +119,9 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
     private boolean startPressed = false;
     private CharSequence[] titles;
     private String[] messages;
+    private final Object pageSync = new Object();
     private int currentViewPagerPage;
+    private float continuousPage;
     private EGLThread eglThread;
     private long currentDate;
     private boolean justEndDragging;
@@ -175,8 +177,9 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
 
                 int oneFourth = (bottom - top) / 4;
 
+                textureView.layout(0, 0, getMeasuredWidth(), getMeasuredHeight());
+
                 int y = (oneFourth * 3 - dp(275)) / 2;
-                frameLayout2.layout(0, y, frameLayout2.getMeasuredWidth(), y + frameLayout2.getMeasuredHeight());
                 y += dp(ICON_HEIGHT_DP);
                 y += dp(122 + 17);
                 int x = (getMeasuredWidth() - bottomPages.getMeasuredWidth()) / 2;
@@ -241,11 +244,8 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             themeIconView.setContentDescription(LocaleController.getString(toDark ? R.string.AccDescrSwitchToDayTheme : R.string.AccDescrSwitchToNightTheme));
         });
 
-        frameLayout2 = new FrameLayout(context);
-        frameContainerView.addView(frameLayout2, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 0, 78, 0, 0));
-
-        TextureView textureView = new TextureView(context);
-        frameLayout2.addView(textureView, LayoutHelper.createFrame(ICON_WIDTH_DP, ICON_HEIGHT_DP, Gravity.CENTER));
+        textureView = new TextureView(context);
+        frameContainerView.addView(textureView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         textureView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
             @Override
             public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surface, int width, int height) {
@@ -254,7 +254,14 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
                     eglThread.setSurfaceTextureSize(width, height);
                     eglThread.postRunnable(()->{
                         float time = (System.currentTimeMillis() - currentDate) / 1000.0f;
-                        Intro.setPage(currentViewPagerPage);
+                        int page;
+                        float scrollDelta;
+                        synchronized (pageSync) {
+                            page = currentViewPagerPage;
+                            scrollDelta = continuousPage - page;
+                        }
+                        Intro.setPage(page);
+                        Intro.setScrollOffset(scrollDelta);
                         Intro.setDate(time);
                         Intro.onDrawFrame(0);
                         if (eglThread != null && eglThread.isAlive() && eglThread.eglDisplay != null && eglThread.eglSurface != null) {
@@ -303,13 +310,16 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
                 if (width == 0) {
                     return;
                 }
-                float offset = (position * width + positionOffsetPixels - currentViewPagerPage * width) / width;
-                Intro.setScrollOffset(offset);
+                synchronized (pageSync) {
+                    continuousPage = position + positionOffset;
+                }
             }
 
             @Override
             public void onPageSelected(int i) {
-                currentViewPagerPage = i;
+                synchronized (pageSync) {
+                    currentViewPagerPage = i;
+                }
             }
 
             @Override
@@ -443,12 +453,12 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
     public void onResume() {
         super.onResume();
         if (justCreated) {
-            if (LocaleController.isRTL) {
-                viewPager.setCurrentItem(6);
-                lastPage = 6;
-            } else {
-                viewPager.setCurrentItem(0);
-                lastPage = 0;
+            int startPage = LocaleController.isRTL ? Math.max(0, titles.length - 1) : 0;
+            viewPager.setCurrentItem(startPage);
+            lastPage = startPage;
+            synchronized (pageSync) {
+                currentViewPagerPage = startPage;
+                continuousPage = startPage;
             }
             justCreated = false;
         }
@@ -644,7 +654,9 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         public void setPrimaryItem(@NonNull ViewGroup container, int position, @NonNull Object object) {
             super.setPrimaryItem(container, position, object);
             bottomPages.setCurrentPage(position);
-            currentViewPagerPage = position;
+            synchronized (pageSync) {
+                currentViewPagerPage = position;
+            }
         }
 
         @Override
@@ -680,21 +692,10 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         private EGLContext eglContext;
         private EGLSurface eglSurface;
         private boolean initied;
-        private final int[] textures = new int[24];
+        private final int[] textures = new int[2];
 
         private float maxRefreshRate;
         private long lastDrawFrame;
-
-        private final GenericProvider<Void, Bitmap> telegramMaskProvider = v -> {
-            int size = dp(ICON_HEIGHT_DP);
-            Bitmap bm = Bitmap.createBitmap(dp(ICON_WIDTH_DP), size, Bitmap.Config.ARGB_8888);
-            Canvas c = new Canvas(bm);
-            c.drawColor(Theme.getColor(Theme.key_windowBackgroundWhite));
-            Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.CLEAR));
-            c.drawCircle(bm.getWidth() / 2f, bm.getHeight() / 2f, size / 2f, paint);
-            return bm;
-        };
 
         public EGLThread(SurfaceTexture surface) {
             super("EGLThread");
@@ -796,46 +797,12 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
                 return false;
             }
 
-            GLES20.glGenTextures(23, textures, 0);
-            loadTexture(R.drawable.intro_fast_arrow_shadow, 0);
-            loadTexture(R.drawable.intro_fast_arrow, 1);
-            loadTexture(R.drawable.intro_fast_body, 2);
-            loadTexture(R.drawable.intro_fast_spiral, 3);
-            loadTexture(R.drawable.intro_ic_bubble_dot, 4);
-            loadTexture(R.drawable.intro_ic_bubble, 5);
-            loadTexture(R.drawable.intro_ic_cam_lens, 6);
-            loadTexture(R.drawable.intro_ic_cam, 7);
-            loadTexture(R.drawable.intro_ic_pencil, 8);
-            loadTexture(R.drawable.intro_ic_pin, 9);
-            loadTexture(R.drawable.intro_ic_smile_eye, 10);
-            loadTexture(R.drawable.intro_ic_smile, 11);
-            loadTexture(R.drawable.intro_ic_videocam, 12);
-            loadTexture(R.drawable.intro_knot_down, 13);
-            loadTexture(R.drawable.intro_knot_up, 14);
-            loadTexture(R.drawable.intro_powerful_infinity_white, 15);
-            loadTexture(R.drawable.intro_powerful_infinity, 16);
-            loadTexture(R.drawable.intro_powerful_mask, 17, Theme.getColor(Theme.key_windowBackgroundWhite), false);
-            loadTexture(R.drawable.intro_powerful_star, 18);
-            loadTexture(R.drawable.intro_private_door, 19);
-            loadTexture(R.drawable.intro_private_screw, 20);
-            loadTexture(R.drawable.intro_etg_arrow, 21);
-            loadTexture(v -> {
-                Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                paint.setColor(ContextCompat.getColor(ApplicationLoader.applicationContext, R.color.ic_background));
-                int size = AndroidUtilities.dp(ICON_HEIGHT_DP);
-                Bitmap bm = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-                Canvas c = new Canvas(bm);
-                c.drawCircle(size / 2f, size / 2f, size / 2f, paint);
-                return bm;
-            }, 22);
-            loadTexture(telegramMaskProvider, 23);
+            GLES20.glGenTextures(2, textures, 0);
+            loadTexture(R.drawable.intro_etg_arrow, 0);
+            loadTexture(R.drawable.intro_private_door, 1);
 
             updateTelegramTextures();
-            updatePowerfulTextures();
-            Intro.setPrivateTextures(textures[19], textures[20]);
-            Intro.setFreeTextures(textures[14], textures[13]);
-            Intro.setFastTextures(textures[2], textures[3], textures[1], textures[0]);
-            Intro.setIcTextures(textures[4], textures[5], textures[6], textures[7], textures[8], textures[9], textures[10], textures[11], textures[12]);
+            Intro.setPrivateTextures(textures[1], 0);
             Intro.onSurfaceCreated();
             currentDate = System.currentTimeMillis() - 1000;
 
@@ -843,11 +810,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         }
 
         public void updateTelegramTextures() {
-            Intro.setTelegramTextures(textures[22], textures[21], textures[23]);
-        }
-
-        public void updatePowerfulTextures() {
-            Intro.setPowerfulTextures(textures[17], textures[18], textures[16], textures[15]);
+            Intro.setTelegramTextures(0, textures[0], 0);
         }
 
         public void finish() {
@@ -882,9 +845,16 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
                         return;
                     }
                 }
-                int deltaDrawMs = (int) Math.min(current - lastDrawFrame, 16);
+                int deltaDrawMs = lastDrawFrame == 0 ? 16 : (int) Math.min(current - lastDrawFrame, 32);
                 float time = (current - currentDate) / 1000.0f;
-                Intro.setPage(currentViewPagerPage);
+                int page;
+                float scrollDelta;
+                synchronized (pageSync) {
+                    page = currentViewPagerPage;
+                    scrollDelta = continuousPage - page;
+                }
+                Intro.setPage(page);
+                Intro.setScrollOffset(scrollDelta);
                 Intro.setDate(time);
                 Intro.onDrawFrame(deltaDrawMs);
                 egl10.eglSwapBuffers(eglDisplay, eglSurface);
@@ -971,7 +941,8 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         }
 
         public void setSurfaceTextureSize(int width, int height) {
-            Intro.onSurfaceChanged(width, height, Math.min(width / 150.0f, height / 150.0f), 0);
+            float scale = AndroidUtilities.density > 0 ? AndroidUtilities.density : Math.min(width / 150.0f, height / 150.0f);
+            Intro.onSurfaceChanged(width, height, scale, 0);
         }
 
         @Override
@@ -998,17 +969,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         bottomPages.invalidate();
         glTexturesColor = Theme.getColor(Theme.key_windowBackgroundWhite);
         if (fromTheme) {
-            if (eglThread != null) {
-                eglThread.postRunnable(()->{
-                    eglThread.loadTexture(R.drawable.intro_powerful_mask, 17, Theme.getColor(Theme.key_windowBackgroundWhite), true);
-                    eglThread.updatePowerfulTextures();
-
-                    eglThread.loadTexture(eglThread.telegramMaskProvider, 23, true);
-                    eglThread.updateTelegramTextures();
-
-                    Intro.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
-                });
-            }
+            Intro.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
             for (int i = 0; i < viewPager.getChildCount(); i++) {
                 View ch = viewPager.getChildAt(i);
                 TextView headerTextView = ch.findViewWithTag(pagerHeaderTag);
@@ -1073,9 +1034,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
                 }
             }
             if (eglThread != null && glTexturesColor != Theme.getColor(Theme.key_windowBackgroundWhite)) {
-                // textures are heavy: reload once the theme animation settled
-                AndroidUtilities.cancelRunOnUIThread(reloadGlTexturesRunnable);
-                AndroidUtilities.runOnUIThread(reloadGlTexturesRunnable, 100);
+                reloadGlTextures();
             }
         } catch (Exception e) {
             FileLog.e(e);
@@ -1085,20 +1044,11 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
     private void reloadGlTextures() {
         try {
             final int color = Theme.getColor(Theme.key_windowBackgroundWhite);
-            final EGLThread eglThread = this.eglThread;
-            if (eglThread == null || fragmentView == null || glTexturesColor == color) {
+            if (fragmentView == null || glTexturesColor == color) {
                 return;
             }
             glTexturesColor = color;
-            eglThread.postRunnable(() -> {
-                eglThread.loadTexture(R.drawable.intro_powerful_mask, 17, color, true);
-                eglThread.updatePowerfulTextures();
-
-                eglThread.loadTexture(eglThread.telegramMaskProvider, 23, true);
-                eglThread.updateTelegramTextures();
-
-                Intro.setBackgroundColor(color);
-            });
+            Intro.setBackgroundColor(color);
         } catch (Exception e) {
             FileLog.e(e);
         }
