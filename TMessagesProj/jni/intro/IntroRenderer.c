@@ -415,8 +415,8 @@ JNIEXPORT void Java_org_telegram_messenger_Intro_onDrawFrame(JNIEnv *env, jclass
     float resp_scale = clampf(MINf(w, h) / 360.0f, 0.85f, 1.35f);
 
     // Keyframe poses across the 6 intro slides (kept in the upper area above the title & text)
-    const float kx[NUM_INTRO_PAGES]     = {  0.00f,  0.24f, -0.24f,  0.16f, -0.20f,  0.00f };
-    const float ky[NUM_INTRO_PAGES]     = { -0.24f, -0.23f, -0.25f, -0.28f, -0.22f, -0.24f };
+    const float kx[NUM_INTRO_PAGES]     = {  0.00f,  0.24f, -0.24f,  0.20f, -0.20f,  0.00f };
+    const float ky[NUM_INTRO_PAGES]     = { -0.24f, -0.23f, -0.25f, -0.24f, -0.22f, -0.24f };
     const float kscale[NUM_INTRO_PAGES] = {  1.55f,  2.15f,  1.95f,  1.65f,  1.85f,  1.75f };
     const float krot[NUM_INTRO_PAGES]   = {  0.00f, -16.0f,  32.0f, -38.0f,  14.0f,  -8.0f };
     const float kalpha[NUM_INTRO_PAGES] = {  1.00f,  1.00f,  1.00f,  1.00f,  1.00f,  1.00f };
@@ -437,14 +437,23 @@ JNIEXPORT void Java_org_telegram_messenger_Intro_onDrawFrame(JNIEnv *env, jclass
     float target_rot = lerpf(krot[idx], krot[idx + 1], frac);
     float target_alpha = lerpf(kalpha[idx], kalpha[idx + 1], frac);
 
-    // Nijika's red polka-dot bow appears smoothly on slide 4 in the upper-right alongside the triangle
-    float bow_presence = clampf(1.0f - fabsf(page_pos - 4.0f) * 1.45f, 0.0f, 1.0f);
+    // Nijika's bow is active on the 4th (index 3) and 5th (index 4) slides,
+    // blooming up from a point on entry and shrinking down to a point on exit.
+    float bow_presence = 0.0f;
+    if (page_pos >= 3.0f && page_pos <= 4.0f) {
+        bow_presence = 1.0f;
+    } else if (page_pos > 2.45f && page_pos < 3.0f) {
+        bow_presence = (page_pos - 2.45f) / 0.55f;
+    } else if (page_pos > 4.0f && page_pos < 4.55f) {
+        bow_presence = (4.55f - page_pos) / 0.55f;
+    }
+    bow_presence = clampf(bow_presence, 0.0f, 1.0f);
     float bow_ease = bow_presence * bow_presence * (3.0f - 2.0f * bow_presence);
-    float bow_target_x = 0.20f * span_x;
-    float bow_target_y = -0.25f * h;
-    float bow_target_scale = (0.40f + 0.80f * bow_ease) * resp_scale;
-    float bow_target_rot = -12.0f + 12.0f * bow_ease;
-    float bow_target_alpha = bow_ease;
+    float bow_slide_t = clampf(page_pos - 3.0f, 0.0f, 1.0f);
+    float bow_target_x = lerpf(-0.20f, 0.20f, bow_slide_t) * span_x;
+    float bow_target_y = lerpf(-0.25f, -0.25f, bow_slide_t) * h;
+    float bow_target_scale = 1.20f * bow_ease * resp_scale;
+    float bow_target_rot = lerpf(-10.0f, 6.0f, bow_slide_t);
 
     if (!tri_initialized) {
         tri_state.x = target_x;
@@ -458,7 +467,7 @@ JNIEXPORT void Java_org_telegram_messenger_Intro_onDrawFrame(JNIEnv *env, jclass
         bow_state.y = bow_target_y;
         bow_state.scale = bow_target_scale;
         bow_state.rot = bow_target_rot;
-        bow_state.alpha = bow_target_alpha;
+        bow_state.alpha = bow_target_scale > 0.01f ? 1.0f : 0.0f;
         bow_state.vx = bow_state.vy = bow_state.vscale = bow_state.vrot = bow_state.valpha = 0.0f;
 
         tri_initialized = 1;
@@ -478,13 +487,20 @@ JNIEXPORT void Java_org_telegram_messenger_Intro_onDrawFrame(JNIEnv *env, jclass
             step_spring(&tri_state.rot, &tri_state.vrot, target_rot, 5.8f, 0.86f, dt);
             step_spring(&tri_state.alpha, &tri_state.valpha, target_alpha, 10.0f, 1.0f, dt);
 
-            step_spring(&bow_state.x, &bow_state.vx, bow_target_x, 6.8f, 0.84f, dt);
-            step_spring(&bow_state.y, &bow_state.vy, bow_target_y, 6.8f, 0.84f, dt);
-            step_spring(&bow_state.scale, &bow_state.vscale, bow_target_scale, 6.8f, 0.84f, dt);
-            step_spring(&bow_state.rot, &bow_state.vrot, bow_target_rot, 6.5f, 0.84f, dt);
-            step_spring(&bow_state.alpha, &bow_state.valpha, bow_target_alpha, 9.0f, 1.0f, dt);
+            float bow_scale_zeta = (bow_target_scale > 0.01f) ? 0.78f : 0.96f;
+            step_spring(&bow_state.x, &bow_state.vx, bow_target_x, 6.4f, 0.85f, dt);
+            step_spring(&bow_state.y, &bow_state.vy, bow_target_y, 6.4f, 0.85f, dt);
+            step_spring(&bow_state.scale, &bow_state.vscale, bow_target_scale, 7.2f, bow_scale_zeta, dt);
+            step_spring(&bow_state.rot, &bow_state.vrot, bow_target_rot, 6.4f, 0.85f, dt);
+            if (bow_state.scale <= 0.0f) {
+                bow_state.scale = 0.0f;
+                if (bow_state.vscale < 0.0f) {
+                    bow_state.vscale = 0.0f;
+                }
+            }
         }
     }
+    bow_state.alpha = clampf(bow_state.scale / (0.14f * resp_scale), 0.0f, 1.0f);
 
     float sx0, sy0, srot0, sscale0;
     float sx1, sy1, srot1, sscale1;
